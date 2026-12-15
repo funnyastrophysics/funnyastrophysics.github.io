@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1020">
+<title>학과정보 탐색 · JET Physics</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root{ --bg:#f4f6f9; --panel:#fff; --ink:#1d2330; --sub:#5b6475; --line:#dfe3ea; --accent:#2f6fdf; --soft:#eef3fd; --phy:#2f6fdf; }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;word-break:keep-all;line-height:1.55}
+  .wrap{max-width:900px;margin:0 auto;padding:14px 16px 40px}
+  button,input,select{font:inherit;color:inherit}
+  /* 목록 */
+  .seg{display:flex;gap:6px;background:#e8ebf1;border-radius:14px;padding:4px}
+  .seg button{flex:1;border:0;background:none;border-radius:11px;padding:9px 0;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer}
+  .seg button small{font-weight:600;font-size:12px;opacity:.75;margin-left:2px}
+  .seg button.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+  .search{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
+  .search input{width:100%;font-size:16px;padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);outline:none}
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,223,.15)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{border:1px solid transparent;background:#e9ecf1;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+  @media (max-width:480px){ .chips button{padding:5px 10px;font-size:13px} }
+  .chips button.on{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+  .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .row2 select{font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:100%}
+  .row2 #subj{flex:1;min-width:0}
+  .quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--sub)}
+  .quick button{border:1px dashed #b9c9ec;background:none;color:var(--accent);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}
+  .quick button.on{border-style:solid;background:var(--soft)}
+  .count{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--sub);margin:14px 2px 8px}
+  .count button{border:0;background:none;color:var(--accent);font-size:14px;cursor:pointer;padding:0}
+  .list{display:grid;gap:10px}
+  @media (min-width:760px){ .list{grid-template-columns:1fr 1fr} }
+  .card{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 14px 13px;text-decoration:none;color:var(--ink);transition:border-color .2s,box-shadow .2s,transform .2s}
+  @media (hover:hover){ .card:hover{border-color:#c5d5f5;box-shadow:0 10px 24px -14px rgba(47,111,223,.4);transform:translateY(-2px)} }
+  .card:active{transform:scale(.99)}
+  .rk{flex:none;min-width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--accent);font-weight:800;font-size:14px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+  .card .tt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+  .card b{font-size:17px;letter-spacing:-.3px}
+  .fld{font-size:12px;color:var(--sub);background:#eef0f4;border-radius:6px;padding:1px 7px}
+  .card p{margin:4px 0 0;font-size:14px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card p.hit{display:block;color:var(--ink);font-size:13px}
+  mark{background:#fff0a6;color:inherit;border-radius:3px;padding:0 1px}
+  .empty{text-align:center;color:var(--sub);padding:30px 0}
+  /* 학과 자세히 */
+  .back{border:0;background:none;color:var(--accent);font-size:15px;font-weight:700;padding:6px 0;cursor:pointer}
+  .dhead{margin:6px 0 4px}
+  .dhead h2{margin:0;font-size:26px;letter-spacing:-.6px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tags span{font-size:13px;background:var(--soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-weight:700}
+  .tags span.g{background:#eef0f4;color:var(--sub)}
+  .sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;margin-top:12px}
+  .sec h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .sec h3 i{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+  .sec p{margin:0;font-size:15px;line-height:1.7}
+  .sec p + p{margin-top:8px}
+  .grp{margin-top:10px}
+  .grp:first-of-type{margin-top:2px}
+  .grp .gl{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pills button,.pills span{border:1px solid var(--line);background:#fafbfd;border-radius:999px;padding:5px 11px;font-size:14px;cursor:pointer;color:var(--ink)}
+  .pills span{cursor:default}
+  .pills button:hover{border-color:var(--accent);color:var(--accent)}
+  .pills .phy{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:700}
+  .pills .etc{border:0;background:none;color:var(--sub);padding:5px 2px;cursor:default}
+  .src{font-size:12px;color:var(--sub);margin-top:10px}
+  .subj{display:grid;gap:10px}
+  .subj div b{display:block;font-size:15px}
+  .subj div span{display:block;font-size:14px;color:var(--sub);line-height:1.6}
+  .orig{display:inline-flex;align-items:center;gap:4px;margin-top:16px;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--soft);border-radius:999px;padding:8px 14px}
+  footer{color:var(--sub);font-size:12px;text-align:center;margin-top:30px;line-height:1.7}
+  footer a{color:var(--sub)}
+</style>
+</head>
+<body class="is-list">
+<div class="wrap">
+  <a href="/">← JET Physics</a>
+  <h1>학과정보 탐색</h1>
+  <p class="hint">학과에서 무엇을 배우는지, 고등학교에서 어떤 과목을 들으면 좋은지 찾아봐요</p>
+
+  <section id="listView">
+    <div class="seg" id="kind" role="tablist"><button data-k="대학교" class="on">대학교 <small id="nU"></small></button><button data-k="전문대학">전문대학 <small id="nJ"></small></button></div>
+    <div class="search"><input id="q" type="search" placeholder="학과·직업·자격증 찾기 (예: 반도체)" autocomplete="off" aria-label="찾기"></div>
+    <div class="chips" id="fields"></div>
+    <div class="row2">
+      <select id="subj" aria-label="고교 선택 과목"></select>
+      <select id="sort" aria-label="순서"><option value="rank">인기순</option><option value="name">가나다순</option></select>
+    </div>
+    <div class="quick">물리 과목 추천 학과: <button data-s="물리학">물리학</button><button data-s="역학과 에너지">역학과 에너지</button><button data-s="전자기와 양자">전자기와 양자</button></div>
+    <div class="count"><span id="count"></span><button id="reset" hidden>조건 지우기</button></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="detail" hidden></section>
+
+  <footer>학과 정보 출처: <a href="https://www.career.go.kr/cloud/m/major/uList" target="_blank" rel="noopener">커리어넷(한국직업능력연구원)</a> 학과정보, 조회순 대학교 1~200위·전문대학 1~30위 (<span id="when"></span> 모음)<br>© 2026 이정태. All Rights Reserved.</footer>
+</div>
+
+<script>
+// 학과정보 탐색: majors.json(커리어넷 학과정보)을 불러와 목록·검색·과목으로 찾기·자세히 보기
+(function(){
+  const $ = id => document.getElementById(id);
+  const PHY = ['물리학', '역학과 에너지', '전자기와 양자'];
+  const FIELDS = ['인문계열', '사회계열', '교육계열', '공학계열', '자연계열', '의약계열', '예체능계열'];
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const norm = t => String(t || '').toLowerCase().replace(/\s+/g, '');
+  let fromList = false, ALL = [], S = { kind: '대학교', q: '', field: '', subj: '', sort: 'rank' }, listScroll = 0;
+  try { Object.assign(S, JSON.parse(sessionStorage.getItem('career-state') || '{}')); } catch (e) {}
+  const save = () => { try { sessionStorage.setItem('career-state', JSON.stringify(S)); } catch (e) {} };
+
+  // 찾은 낱말에 노란 표시
+  function hl(text, q){
+    if (!q) return esc(text);
+    const t = String(text), nt = t.replace(/\s/g, ''), idx = nt.toLowerCase().indexOf(q); if (idx < 0) return esc(t);
+    let a = -1, b = -1, k = 0;   // 공백을 뺀 위치 → 원래 글자 위치
+    for (let i = 0; i < t.length; i++){ if (/\s/.test(t[i])) continue; if (k === idx) a = i; if (k === idx + q.length - 1) { b = i + 1; break; } k++; }
+    return a < 0 || b < 0 ? esc(t) : esc(t.slice(0, a)) + '<mark>' + esc(t.slice(a, b)) + '</mark>' + esc(t.slice(b));
+  }
+  function match(m, q){
+    if (!q) return { ok: true, score: 0 };
+    if (norm(m.name).includes(q)) return { ok: true, score: 3 };
+    const tries = [['관련 직업', m.jobs], ['관련 자격증', m.qualifications], ['대학 교과목', m.univSubjects.map(s => s.name)], ['진출 분야', m.after.map(a => a.name + ' ' + a.desc)]];
+    for (const [lab, arr] of tries){ const hit = arr.find(x => norm(x).includes(q)); if (hit) return { ok: true, score: 2, lab, hit: hit.length > 60 ? hit.slice(0, 60) + '…' : hit }; }
+    if (norm(m.summary + m.characteristics).includes(q)) return { ok: true, score: 1, lab: '학과 소개', hit: '' };
+    return { ok: false };
+  }
+  function subjGroup(m, s){ for (const g of m.subjects2022) if (g.subjects.includes(s)) return g.group || '선택 과목'; return ''; }
+
+  function renderList(){
+    const q = norm(S.q);
+    document.querySelectorAll('#kind button').forEach(b => b.classList.toggle('on', b.dataset.k === S.kind));
+    $('fields').innerHTML = ['', ...FIELDS].map(f => '<button data-f="' + f + '"' + (S.field === f ? ' class="on"' : '') + '>' + (f || '전체') + '</button>').join('');
+    $('q').value = S.q; $('sort').value = S.sort; $('subj').value = S.subj;
+    document.querySelectorAll('.quick button').forEach(b => b.classList.toggle('on', b.dataset.s === S.subj));
+    let rows = ALL.filter(m => m.type === S.kind && (!S.field || m.field === S.field) && (!S.subj || subjGroup(m, S.subj)))
+      .map(m => ({ m, r: match(m, q) })).filter(x => x.r.ok);
+    if (S.sort === 'name') rows.sort((a, b) => a.m.name.localeCompare(b.m.name, 'ko'));
+    else rows.sort((a, b) => (q ? b.r.score - a.r.score : 0) || a.m.rank - b.m.rank);
+    const filtered = S.q || S.field || S.subj;
+    $('count').textContent = (S.subj ? '‘' + S.subj + '’을(를) 추천하는 ' : '') + '학과 ' + rows.length + '개';
+    $('reset').hidden = !filtered;
+    $('list').innerHTML = rows.length ? rows.map(({ m, r }) => {
+      let extra = '';
+      if (S.subj) extra = '<p class="hit">' + esc(subjGroup(m, S.subj)) + ': <mark>' + esc(S.subj) + '</mark></p>';
+      else if (r.lab && r.hit) extra = '<p class="hit">' + esc(r.lab) + ': ' + hl(r.hit, q) + '</p>';
+      return '<a class="card" href="#m=' + m.seq + '"><span class="rk">' + m.rank + '</span><div><div class="tt"><b>' + hl(m.name, q) + '</b><span class="fld">' + esc(m.field) + '</span></div>' + extra + '<p>' + esc(m.summary) + '</p></div></a>';
+    }).join('') : '<div class="empty">조건에 맞는 학과가 없어요.</div>';
+    save();
+  }
+
+  function renderDetail(m){
+    const pills = (arr, kind) => '<div class="pills">' + arr.map(x => '<button data-' + kind + '="' + esc(x) + '"' + (kind === 's' && PHY.includes(x) ? ' class="phy"' : '') + '>' + esc(x) + '</button>').join('') + '</div>';
+    const sec = (title, body) => body ? '<div class="sec"><h3><i></i>' + title + '</h3>' + body + '</div>' : '';
+    const p = t => t ? t.split(/\n+/).map(x => '<p>' + esc(x) + '</p>').join('') : '';
+    const s22 = m.subjects2022.length ? m.subjects2022.map(g => '<div class="grp">' + (g.group ? '<div class="gl">' + esc(g.group) + '</div>' : '') + pills(g.subjects, 's').replace(/<\/div>$/, (g.more ? '<span class="etc">등</span>' : '') + '</div>') + '</div>').join('')
+      + (m.subjects2022Source ? '<div class="src">원출처: ' + esc(m.subjects2022Source) + ' · 과목을 누르면 그 과목을 추천하는 학과를 모아 봐요</div>' : '') : '';
+    $('detail').innerHTML = '<button class="back" id="dback">‹ 목록으로</button>'
+      + '<div class="dhead"><h2>' + esc(m.name) + '</h2><div class="tags"><span>' + esc(m.type) + ' 인기 ' + m.rank + '위</span><span class="g">' + esc(m.field) + '</span></div></div>'
+      + sec('학과 개요', p(m.summary)) + sec('학과 특성', p(m.characteristics)) + sec('흥미와 적성', p(m.interest))
+      + sec('관련 고교 선택 과목 <small style="font-weight:400;color:var(--sub);font-size:13px">2022 개정 교육과정</small>', s22)
+      + sec('대학 주요 교과목', m.univSubjects.length ? '<div class="subj">' + m.univSubjects.map(s => '<div><b>' + esc(s.name) + '</b><span>' + esc(s.desc) + '</span></div>').join('') + '</div>' : '')
+      + sec('관련 자격증', m.qualifications.length ? '<div class="pills">' + m.qualifications.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : '')
+      + sec('관련 직업', m.jobs.length ? pills(m.jobs, 'j') + '<div class="src">직업을 누르면 그 직업과 관련된 학과를 찾아봐요</div>' : '')
+      + sec('졸업 후 진출 분야', m.after.length ? '<div class="subj">' + m.after.map(a => '<div><b>' + esc(a.name) + '</b><span>' + esc(a.desc) + '</span></div>').join('') + '</div>' : '')
+      + '<a class="orig" href="' + esc(m.url) + '" target="_blank" rel="noopener">커리어넷에서 더 보기 ↗</a>';
+    $('dback').onclick = () => fromList ? history.back() : (location.hash = '');
+  }
+
+  function route(){
+    const mm = location.hash.match(/^#m=(\d+)/), m = mm && ALL.find(x => x.seq === mm[1]);
+    document.body.classList.toggle('is-list', !m);
+    $('listView').hidden = !!m; $('detail').hidden = !m;
+    if (m){ renderDetail(m); window.scrollTo(0, 0); }
+    else { fromList = false; renderList(); requestAnimationFrame(() => window.scrollTo(0, listScroll)); }
+  }
+
+  $('kind').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.kind = b.dataset.k; renderList(); };
+  $('fields').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.field = b.dataset.f; renderList(); };
+  let tmr; $('q').oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { S.q = $('q').value.trim(); renderList(); }, 150); };
+  $('subj').onchange = () => { S.subj = $('subj').value; renderList(); };
+  $('sort').onchange = () => { S.sort = $('sort').value; renderList(); };
+  document.querySelector('.quick').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.subj = S.subj === b.dataset.s ? '' : b.dataset.s; renderList(); };
+  $('reset').onclick = () => { S.q = ''; S.field = ''; S.subj = ''; renderList(); };
+  $('list').onclick = e => { if (e.target.closest('a.card')) { listScroll = window.scrollY; fromList = true; } };
+  $('detail').onclick = e => {
+    const s = e.target.closest('[data-s]'), j = e.target.closest('[data-j]');
+    if (s){ S.subj = s.dataset.s; S.q = ''; S.field = ''; listScroll = 0; location.hash = ''; }
+    else if (j){ S.q = j.dataset.j; S.subj = ''; S.field = ''; listScroll = 0; location.hash = ''; }
+  };
+  addEventListener('hashchange', route);
+
+  fetch('majors.json').then(r => r.json()).then(D => {
+    ALL = D.majors; $('when').textContent = D.collected || '';
+    $('nU').textContent = ALL.filter(m => m.type === '대학교').length; $('nJ').textContent = ALL.filter(m => m.type === '전문대학').length;
+    const cnt = {}; ALL.forEach(m => m.subjects2022.forEach(g => g.subjects.forEach(s => cnt[s] = (cnt[s] || 0) + 1)));
+    const names = Object.keys(cnt).sort((a, b) => a.localeCompare(b, 'ko'));
+    $('subj').innerHTML = '<option value="">고교 선택 과목으로 찾기: 전체</option>' + names.map(s => '<option value="' + esc(s) + '">' + esc(s) + ' (' + cnt[s] + ')</option>').join('');
+    if (S.subj && !cnt[S.subj]) S.subj = '';
+    route();
+  }).catch(() => { $('list').innerHTML = '<div class="empty">학과 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요.</div>'; });
+})();
+</script>
+<!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
+<style>
+body{word-break:keep-all}
+.jt{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% 0%,#1d3270 0%,#11204a 50%,#0b1020 100%);color:#fff}
+.jt::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-220px;background:radial-gradient(circle,rgba(120,170,255,.28),rgba(120,170,255,0) 70%);animation:jtGlow 14s ease-in-out infinite alternate;pointer-events:none}
+.jt::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg,#f4f6f9));pointer-events:none}
+.jt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jt-in{position:relative;max-width:1000px;margin:0 auto;padding:12px 16px 30px}
+.jt .jt-back{display:inline-flex!important;align-items:center;gap:4px;color:#cfe0ff!important;text-decoration:none;font-size:13px!important;font-weight:700;padding:6px 12px!important;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);transition:background .2s}
+.jt .jt-back:hover{background:rgba(120,160,255,.26)}
+.jt h1{color:#fff;font-size:clamp(21px,5.2vw,28px);margin:14px 0 6px;letter-spacing:-.5px;font-weight:800;line-height:1.25}
+.jt h1,.jt .jt-hint{animation:jtUp .6s cubic-bezier(.2,.7,.2,1) both}
+.jt .jt-hint{color:#c8d3ea!important;margin:0!important;font-size:14px;line-height:1.6;max-width:62em;animation-delay:.08s}
+.jt .jt-hint b,.jt .jt-hint strong{color:#fff}
+.jt .jt-hint a{color:#9fc0ff}
+@keyframes jtUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jtGlow{to{transform:translate(-160px,60px)}}
+@media (prefers-reduced-motion:reduce){ .jt::before,.jt h1,.jt .jt-hint{animation:none} }
+</style>
+<script>
+(function(){
+  if (document.querySelector('.jt, .hero')) return;
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var src = w.querySelector(':scope > header') || w, h1 = src.querySelector(':scope > h1'); if (!h1) return;
+  var back = null, el = h1.previousElementSibling; while (el){ if (el.tagName === 'A'){ back = el; break; } el = el.previousElementSibling; }
+  var hint = h1.nextElementSibling; if (!(hint && hint.tagName === 'P')) hint = null;
+  var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
+  var inn = hd.lastChild;
+  if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
+  if (src !== w && !src.children.length) src.remove();
+  document.body.insertBefore(hd, document.body.firstChild);
+  // 별: 한 번만 그림(시뮬레이션 계산을 방해하지 않게)
+  var cv = hd.firstChild, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){ var r = hd.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+    cv.width = r.width * d; cv.height = r.height * d; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); seed = 7;
+    for (var i = 0, n = Math.round(r.width * r.height / 1500); i < n; i++){ var x = rnd() * r.width, y = rnd() * r.height, z = rnd();
+      c.fillStyle = 'rgba(220,232,255,' + (.25 + z * .6).toFixed(2) + ')'; var s = z > .9 ? 1.8 : 1.1; c.fillRect(x, y, s, s); } }
+  draw(); window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(hd);
+})();
+</script>
+<!--/JET-THEME-->
+<!--READER 학과정보 탐색 띠: 쌓인 책 위에 앉아 책을 읽는 아이, 책에서 피어오르는 빛(공통 테마 조각 다음에 둠)-->
+<style>
+.jt .scene{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.jt .scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.jt .scene .reader{position:absolute;bottom:10px;right:8%;width:118px;height:125px;display:block;filter:drop-shadow(0 0 1.3px rgba(170,200,255,.65))}
+.jt.reading .jt-in{padding-bottom:128px}
+@media (min-width:700px){ .jt .scene .reader{width:160px;height:170px;bottom:6px;right:14%} .jt.reading .jt-in{padding-bottom:96px} }
+body:not(.is-list) .jt .scene,body:not(.is-list) .jt .jt-hint{display:none}
+body:not(.is-list) .jt.reading .jt-in{padding-bottom:22px}
+body:not(.is-list) .jt h1{font-size:20px;margin:10px 0 0}
+</style>
+<script>
+(function(){
+  const hd = document.querySelector('header.jt'); if (!hd) return;
+  hd.classList.add('reading');
+  const sc = document.createElement('div'); sc.className = 'scene'; sc.setAttribute('aria-hidden', 'true');
+  const D = '#050813';
+  sc.innerHTML = '<canvas></canvas>'
+    + '<svg class="reader" viewBox="0 0 160 170"><defs>'
+    + '<radialGradient id="glow" cx="62" cy="60" r="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".55"/><stop offset=".35" stop-color="#ffcf70" stop-opacity=".18"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#ffd98a"/></linearGradient></defs>'
+    + '<circle cx="62" cy="60" r="62" fill="url(#glow)"/>'
+    // 쌓인 책 세 권(책등에 띠)
+    + '<g><rect x="8" y="142" width="144" height="24" rx="3" fill="#0b1433"/><rect x="8" y="150" width="144" height="3" fill="#2f6fdf" opacity=".55"/>'
+    + '<rect x="20" y="121" width="124" height="22" rx="3" fill="#0a1029"/><rect x="128" y="121" width="5" height="22" fill="#7fa8ff" opacity=".4"/>'
+    + '<rect x="12" y="102" width="130" height="20" rx="3" fill="#0d1636"/><rect x="12" y="110" width="130" height="2.5" fill="#9fc0ff" opacity=".35"/></g>'
+    // 아이(옆모습, 왼쪽을 보며 무릎 위의 책을 읽음)
+    + '<g fill="' + D + '" stroke="' + D + '" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M84 58 C78 70 80 90 88 103 L116 103 C117 86 110 66 100 58 Z" stroke-width="2"/>'          // 몸
+    + '<path d="M96 100 L66 78" stroke-width="17" fill="none"/>'                                           // 넓적다리
+    + '<path d="M66 78 L58 101" stroke-width="13" fill="none"/>'                                           // 정강이
+    + '<ellipse cx="54" cy="102" rx="10" ry="4.5" stroke-width="1"/>'                                       // 발
+    + '<path d="M92 66 L70 70" stroke-width="10" fill="none"/>'                                            // 팔
+    + '<circle cx="93" cy="40" r="18" stroke-width="1"/>'                                                   // 머리
+    + '<path d="M80 30 C82 18 98 14 108 22 C112 26 113 33 111 38 C106 30 96 27 86 31 Z" stroke-width="1"/>' // 머리카락
+    + '<path d="M96 22 C95 14 101 11 106 14 C102 14 100 17 101 22 Z" stroke-width="1"/>'                    // 삐친 머리
+    + '<path d="M76 42 L72 46 L77 48" stroke-width="2.4" fill="none"/>'                                     // 코 끝
+    + '</g>'
+    // 펼친 책(빛남)
+    + '<path d="M48 60 L64 67 L82 57 L82 61 L64 71 L48 64 Z" fill="url(#pg)"/>'
+    + '<path d="M64 67 L64 71" stroke="#e8b85a" stroke-width="1"/>';
+  hd.insertBefore(sc, hd.querySelector('.jt-in'));
+  const cv = sc.firstChild, ctx = cv.getContext('2d'), rd = sc.querySelector('.reader');
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, ps = [], tw = [], next = 0;
+  function size(){ const r = sc.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; if (!W) return;
+    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    tw = []; for (let i = 0, n = Math.round(W * H / 8000); i < n; i++) tw.push({ x: Math.random() * W, y: Math.random() * H * .85, p: Math.random() * 6.3, s: .7 + Math.random() * 1.6 }); }
+  size(); addEventListener('resize', size); if (window.ResizeObserver) new ResizeObserver(size).observe(sc);
+  // 책에서 피어오르는 빛 알갱이(따뜻한 노랑과 파랑), 위로 오르며 흔들리다 사라짐
+  function book(){ const a = rd.getBoundingClientRect(), b = sc.getBoundingClientRect(), k = a.width / 160; return { x: a.left - b.left + 64 * k, y: a.top - b.top + 62 * k, k }; }
+  function spawn(t){ const o = book(); ps.push({ x: o.x + (Math.random() - .5) * 26 * o.k, y: o.y, t0: t, life: 2.2 + Math.random() * 2, vx: (Math.random() - .6) * 14, vy: -(16 + Math.random() * 22), w: Math.random() * 6.3, r: .8 + Math.random() * 1.6, warm: Math.random() < .65 }); }
+  function draw(t){
+    ctx.clearRect(0, 0, W, H);
+    for (const s of tw){ const a = .12 + .4 * (.5 + .5 * Math.sin(t * s.s + s.p)); ctx.fillStyle = 'rgba(225,235,255,' + a.toFixed(3) + ')'; ctx.fillRect(s.x, s.y, 1.5, 1.5); }
+    ps = ps.filter(p => t - p.t0 < p.life);
+    for (const p of ps){ const u = (t - p.t0) / p.life, x = p.x + p.vx * (t - p.t0) + Math.sin(t * 2 + p.w) * 6 * u, y = p.y + p.vy * (t - p.t0);
+      const a = Math.sin(Math.PI * Math.min(1, u * 1.2)) * .9, c = p.warm ? '255,224,150' : '170,205,255', R = p.r * 4;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(' + c + ',' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c + ',0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); }
+  }
+  let vis = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(hd);
+  if (still){ for (let i = 0; i < 10; i++) { spawn(0); ps[i].t0 = -i * .35; } draw(0); return; }
+  function loop(now){ const t = now / 1000;
+    if (vis && W && document.body.classList.contains('is-list')){ if (t > next){ spawn(t); next = t + .18 + Math.random() * .35; } draw(t); }
+    requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+</script>
+<!--/READER-->
+</body>
+</html>

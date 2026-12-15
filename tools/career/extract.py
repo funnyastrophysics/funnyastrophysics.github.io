@@ -11,6 +11,19 @@ def clean(t):
     if t is None: return ''
     t = re.sub(r'<[^>]+>', ' ', str(t)).replace('&nbsp;', ' ').replace('\r', '')
     return re.sub(r'[ \t]+', ' ', t).strip()
+# 원본 표기 맞추기(과목을 낱개로 나눈 뒤): 오타, 로마 숫자, 띄어쓰기 차이
+FIX = {'역학과 메너지': '역학과 에너지', '메체 의사소통': '매체 의사소통', '영어 독해오작문': '영어 독해와 작문', '심화 영어 독해와 직문': '심화 영어 독해와 작문',
+       '영미 문학 일기': '영미 문학 읽기', '한문 고전 일기': '한문 고전 읽기', '한문고전 일기': '한문 고전 읽기', '인묵학과 윤리': '인문학과 윤리', '주체 탐구 독서': '주제 탐구 독서',
+       '영어프': '영어Ⅱ', '프': '영어Ⅱ', '생활과 과학 탐구': '생활과학 탐구', '독서 토론 글쓰기': '독서 토론과 글쓰기', '제 2외국어 과목': '제2외국어 과목'}
+def token(t):
+    t = re.sub(r'\s+', ' ', t).strip()
+    t = FIX.get(t, t)
+    t = re.sub(r'(?<=[가-힣]) ?(II|Ⅱ)$', 'Ⅱ', t); t = re.sub(r'(?<=[가-힣]) ?(I|Ⅰ)$', 'Ⅰ', t)
+    t = re.sub(r'^(심화 )?제2외국어( 문화| 회화)? 과목$', lambda m: (m.group(1) or '') + '제2외국어' + (m.group(2) or ''), t)
+    return t
+def split_subjects(t):
+    t = t.strip(); more = bool(re.search(r'\s*등\s*$', t)); t = re.sub(r'\s*등\s*$', '', t)
+    return [x for x in (token(x) for x in re.split(r'\s*,\s*', t)) if x], more
 out, missing = [], []
 for m in top:
     p = os.path.join(here, 'detail', m['seq'] + '.json')
@@ -38,6 +51,15 @@ for m in top:
         'after': [{'name': clean(g.get('graduate_AFTER_NAME')), 'desc': clean(g.get('graduate_AFTER_DESCRIPTION'))} for g in sorted(d.get('graduateAfter') or [], key=lambda g: int(g.get('sort_ORDER') or 0) if str(g.get('sort_ORDER') or '').isdigit() else 0)],
         'url': 'https://www.career.go.kr/cloud/m/major/uView?seq=' + m['seq'],
     })
+from collections import Counter
+for m in out:
+    for g in m['subjects2022']: g['subjects'], g['more'] = split_subjects(g['subjects'])
+freq = Counter(x for m in out for g in m['subjects2022'] for x in g['subjects'])
+canon = {}
+for name, n in freq.most_common():
+    canon.setdefault(name.replace(' ', ''), name)
+for m in out:
+    for g in m['subjects2022']: g['subjects'] = list(dict.fromkeys(canon[x.replace(' ', '')] for x in g['subjects']))
 json.dump({'source': '커리어넷(한국직업능력연구원) 학과정보, 조회순 대학교 1~200위·전문대학 1~30위', 'collected': datetime.date.today().isoformat(), 'majors': out}, open(os.path.join(repo, 'career', 'majors.json'), 'w'), ensure_ascii=False, indent=1)
 print('정리한 학과', len(out), '/ 아직 없음', len(missing))
 # 비어 있는 칸 세기
