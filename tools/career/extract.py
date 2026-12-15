@@ -48,6 +48,7 @@ for m in top:
         'univSubjects': [{'name': clean(s.get('subject_NAME')), 'desc': clean(s.get('subject_DESCRIPTION'))} for s in sorted(d.get('subject') or [], key=lambda s: int(s.get('sort_ORDER') or 0))],
         'qualifications': [clean(q.get('qualf_NAME')) for q in d.get('relateQualf') or [] if clean(q.get('qualf_NAME'))],
         'jobs': [clean(j.get('relate_JOB_NAME')) for j in d.get('relateJob') or [] if clean(j.get('relate_JOB_NAME'))],
+        'activities': [{'name': clean(c.get('act_NAME')), 'desc': clean(c.get('act_DESCRIPTION'))} for c in sorted(d.get('careerAct') or [], key=lambda c: int(c.get('sort_ORDER') or 0) if str(c.get('sort_ORDER') or '').isdigit() else 0) if clean(c.get('act_NAME'))],
         'after': [{'name': clean(g.get('graduate_AFTER_NAME')), 'desc': clean(g.get('graduate_AFTER_DESCRIPTION'))} for g in sorted(d.get('graduateAfter') or [], key=lambda g: int(g.get('sort_ORDER') or 0) if str(g.get('sort_ORDER') or '').isdigit() else 0)],
         'url': 'https://www.career.go.kr/cloud/m/major/uView?seq=' + m['seq'],
     })

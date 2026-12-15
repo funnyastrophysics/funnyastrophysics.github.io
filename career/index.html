@@ -76,6 +76,8 @@
   .subj{display:grid;gap:10px}
   .subj div b{display:block;font-size:15px}
   .subj div span{display:block;font-size:14px;color:var(--sub);line-height:1.6}
+  .explore{display:block;margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#1b2a55,#2f6fdf);color:#fff;text-decoration:none;font-weight:800;font-size:16px}
+  .explore small{display:block;margin-top:4px;font-weight:400;font-size:13px;color:#d6e3ff;line-height:1.5}
   .orig{display:inline-flex;align-items:center;gap:4px;margin-top:16px;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--soft);border-radius:999px;padding:8px 14px}
   footer{color:var(--sub);font-size:12px;text-align:center;margin-top:30px;line-height:1.7}
   footer a{color:var(--sub)}
@@ -155,6 +157,8 @@
   }
 
 
+  // 탐구 주제 탐색기에서 찾을 학과 낱말: 끝의 '과·학부'만 뗌(경영학과 → 경영학: 경영학과·경영학부 모두 찾음, 기계공학과 → 기계공학)
+  function stem(n){ const t = n.replace(/(학부|과)$/, ''); return t.length >= 2 ? t : n; }
   function renderDetail(m){
     const pills = (arr, kind) => '<div class="pills">' + arr.map(x => '<button data-' + kind + '="' + esc(x) + '"' + '' + '>' + esc(x) + '</button>').join('') + '</div>';
     const sec = (title, body) => body ? '<div class="sec"><h3><i></i>' + title + '</h3>' + body + '</div>' : '';
@@ -169,6 +173,8 @@
       + sec('관련 자격증', m.qualifications.length ? '<div class="pills">' + m.qualifications.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : '')
       + sec('관련 직업', m.jobs.length ? pills(m.jobs, 'j') + '<div class="src">직업을 누르면 그 직업과 관련된 학과를 찾아봐요</div>' : '')
       + sec('졸업 후 진출 분야', m.after.length ? '<div class="subj">' + m.after.map(a => '<div><b>' + esc(a.name) + '</b><span>' + esc(a.desc) + '</span></div>').join('') + '</div>' : '')
+      + sec('추천 진로 활동', m.activities && m.activities.length ? '<div class="subj">' + m.activities.map(a => '<div><b>' + esc(a.name) + '</b>' + (a.desc ? '<span>' + esc(a.desc) + '</span>' : '') + '</div>').join('') + '</div><div class="src">출처: 커리어넷 학과정보</div>' : '')
+      + '<a class="explore" href="/explorer/#major=' + encodeURIComponent(stem(m.name)) + '">이 학과 선배들의 탐구 주제 보기 →<small>탐구 주제 탐색기에서 \'' + esc(stem(m.name)) + '\' 학과 합격생의 세특 탐구 주제를 찾아요. 수업 코드가 필요해요.</small></a>'
       + '<a class="orig" href="' + esc(m.url) + '" target="_blank" rel="noopener">커리어넷에서 더 보기 ↗</a>';
     $('dback').onclick = () => fromList ? history.back() : (location.hash = '');
   }
