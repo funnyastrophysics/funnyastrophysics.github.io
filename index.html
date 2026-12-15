@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>JET Physics</title>
+<style>
+  :root{ --bg:#f4f6f9; --panel:#fff; --ink:#1d2330; --sub:#5b6475; --line:#d9dde4; --accent:#2f6fdf; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 16px 40px}
+  header h1{font-size:30px;margin:8px 0 6px;letter-spacing:-0.5px}
+  header h1 b{color:var(--accent)}
+  header p{color:var(--sub);margin:0 0 24px;font-size:15px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .item{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 17px;text-decoration:none;color:var(--ink)}
+  a.item:active{transform:scale(.98)}
+  .item .ico{font-size:26px;line-height:1;margin-bottom:10px}
+  .item h2{margin:0 0 4px;font-size:18px}
+  .item p{margin:0;color:var(--sub);font-size:14px;line-height:1.5}
+  .item .sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .item .sub a{font-size:13px;padding:5px 10px;border-radius:999px;background:#e8eefb;color:var(--accent);text-decoration:none;font-weight:700}
+  .soon{opacity:.6;border-style:dashed}
+  .soon .tag{display:inline-block;font-size:12px;color:var(--sub);background:#eceef2;border-radius:6px;padding:2px 8px;margin-top:8px}
+  footer{color:var(--sub);font-size:12px;text-align:center;margin-top:28px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><b>JET</b> Physics</h1>
+    <p>이정태 선생님의 물리 수업 자료실이에요. 시뮬레이션으로 보고, 기출문제로 확인하고, 탐구 주제를 찾아보세요.</p>
+  </header>
+
+  <div class="grid">
+    <div class="item">
+      <div class="ico">🔭</div>
+      <h2><a href="/physimul/#sim" style="color:inherit;text-decoration:none">물리 수업 실험실</a></h2>
+      <p>손으로 움직여 보는 시뮬레이션 55개. 물리학, 역학과 에너지, 전자기와 양자, 고급 물리학</p>
+      <div class="sub"><a href="/physimul/#sim">시뮬레이션</a><a href="/physimul/#tools">측정 도구</a></div>
+    </div>
+    <div class="item">
+      <div class="ico">📝</div>
+      <h2><a href="/physimul/practice/" style="color:inherit;text-decoration:none">기출문제</a></h2>
+      <p>수능·모의평가·학력평가 물리Ⅰ·Ⅱ를 단원별로. 수업 코드가 필요해요</p>
+      <div class="sub"><a href="/physimul/practice/">단원별 기출문제</a><a href="/physimul/practice/exam.html">모의고사 만들기</a></div>
+    </div>
+    <a class="item" href="/explorer/">
+      <div class="ico">🧭</div>
+      <h2>탐구 주제 탐색기</h2>
+      <p>관심 있는 낱말로 탐구 주제와 사례를 찾아봐요</p>
+    </a>
+    <div class="item soon">
+      <div class="ico">📘</div>
+      <h2>교재</h2>
+      <p>수업 교재 PDF</p>
+      <span class="tag">준비 중</span>
+    </div>
+  </div>
+
+  <footer>© 2026 이정태. All Rights Reserved.<br>수업용 비영리 사이트입니다.</footer>
+</div>
+</body>
+</html>
