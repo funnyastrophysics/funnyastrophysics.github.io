@@ -10,7 +10,7 @@
   :root{ --bg:#f4f6f9; --panel:#fff; --ink:#1d2330; --sub:#5b6475; --line:#dfe3ea; --accent:#2f6fdf; --night:#0b1020; }
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;word-break:keep-all}
 
   /* ---------- 위쪽: 움직이는 밤하늘 ---------- */
   .hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 75% 35%,#1b2a55 0%,#0f1733 45%,var(--night) 100%);color:#fff}
@@ -18,17 +18,19 @@
   .hero .in{position:relative;max-width:960px;margin:0 auto;padding:64px 20px 84px;pointer-events:none}
   .hero .eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;color:#9fc0ff;background:rgba(120,160,255,.12);border:1px solid rgba(140,175,255,.25);border-radius:999px;padding:5px 12px}
   .hero h1{font-size:clamp(40px,9vw,68px);line-height:1.02;margin:16px 0 12px;letter-spacing:-1.5px;font-weight:800}
-  .hero h1 .jet{background:linear-gradient(90deg,#7fb2ff,#b48cff 55%,#ff9ec4);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{max-width:30em;margin:0;color:#c8d3ea;font-size:16px;line-height:1.65}
+  .hero h1 .jet{background:linear-gradient(90deg,#9cc7ff,#4d8dff 60%,#7fb2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:0;color:#c8d3ea;font-size:16px;line-height:1.65}
   .hero .fade{opacity:0;transform:translateY(14px);animation:up .8s cubic-bezier(.2,.7,.2,1) forwards}
   .hero .d1{animation-delay:.1s}.hero .d2{animation-delay:.25s}.hero .d3{animation-delay:.4s}
+  .nums{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:13px;color:#9fb3da}
+  .nums b{display:block;font-size:26px;color:#fff;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
   .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:48px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg))}
   @keyframes up{to{opacity:1;transform:none}}
 
   /* ---------- 카드 ---------- */
   main{max-width:960px;margin:-36px auto 0;padding:0 16px 40px;position:relative;z-index:1}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-  .item{position:relative;display:block;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;text-decoration:none;color:var(--ink);
+  .item{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;text-decoration:none;color:var(--ink);
     box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.12);
     opacity:0;transform:translateY(18px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards;transition:transform .25s,box-shadow .25s,border-color .25s}
   .item:nth-child(1){animation-delay:.45s}.item:nth-child(2){animation-delay:.55s}.item:nth-child(3){animation-delay:.65s}.item:nth-child(4){animation-delay:.75s}
@@ -36,16 +38,13 @@
   a.item:active{transform:scale(.985)}
   .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
   .ico svg{width:26px;height:26px}
-  .c1 .ico{background:linear-gradient(135deg,#e3edff,#cfe0ff);color:#2f6fdf}
-  .c2 .ico{background:linear-gradient(135deg,#ffeede,#ffdcc2);color:#e0782f}
-  .c3 .ico{background:linear-gradient(135deg,#e2f6ec,#c9eedb);color:#2e9e6a}
-  .c4 .ico{background:linear-gradient(135deg,#efe7ff,#e0d2ff);color:#7a4fc0}
+  .ico{background:linear-gradient(135deg,#e6efff,#cddfff);color:#2f6fdf}
   .item h2{margin:0 0 6px;font-size:19px;letter-spacing:-.3px}
   .item h2 a{color:inherit;text-decoration:none}
   .item h2 .arr{display:inline-block;margin-left:4px;color:var(--accent);transition:transform .25s}
   @media (hover:hover){ .item.go:hover h2 .arr{transform:translateX(4px)} }
   .item p{margin:0;color:var(--sub);font-size:14px;line-height:1.55}
-  .sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px}
   .sub a{font-size:13px;padding:6px 11px;border-radius:999px;background:#eef3fd;color:var(--accent);text-decoration:none;font-weight:700;transition:background .2s}
   .sub a:hover{background:#dde8fc}
   .soon{background:rgba(255,255,255,.6);border-style:dashed}
@@ -74,6 +73,7 @@
     <span class="eyebrow fade d1">이정태 선생님의 물리 수업 자료실</span>
     <h1 class="fade d2"><span class="jet">JET</span> Physics</h1>
     <p class="fade d3">시뮬레이션으로 보고, 기출문제로 확인하고, 탐구 주제를 찾아보세요.</p>
+    <div class="nums fade d3"><span><b data-n="55">55</b>시뮬레이션</span><span><b data-n="5039">5,039</b>기출문제</span><span><b data-n="8">8</b>측정 도구</span><span><b data-n="4">4</b>수업 교재</span></div>
   </div>
 </header>
 
@@ -116,9 +116,9 @@
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W = 0, H = 0, stars = [], px = 0, py = 0, tx = 0, ty = 0;
   const PL = [   // a: 긴반지름(상대), e: 이심률, T: 주기(초), rot: 궤도 방향, r: 크기
-    { a: .34, e: .20, T: 9,  rot: -0.35, r: 3.2, c: [127,178,255], ph: 0.3 },
-    { a: .55, e: .32, T: 19, rot: -0.20, r: 4.6, c: [255,180,120], ph: 2.1 },
-    { a: .80, e: .12, T: 34, rot: -0.28, r: 3.8, c: [180,140,255], ph: 4.0 },
+    { a: .34, e: .20, T: 9,  rot: -0.35, r: 3.2, c: [140,190,255], ph: 0.3 },
+    { a: .55, e: .32, T: 19, rot: -0.20, r: 4.6, c: [90,150,255], ph: 2.1 },
+    { a: .80, e: .12, T: 34, rot: -0.28, r: 3.8, c: [180,215,255], ph: 4.0 },
   ];
   PL.forEach(p => p.trail = []);
   function resize(){
@@ -165,8 +165,14 @@
     sg.addColorStop(0, 'rgba(255,240,200,1)'); sg.addColorStop(.18, 'rgba(255,214,140,.9)'); sg.addColorStop(.45, 'rgba(255,170,90,.25)'); sg.addColorStop(1, 'rgba(255,150,80,0)');
     ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, 46 * pulse, 0, 7); ctx.fill();
     pts.filter(q => !q.back).forEach(planet);
+    if (!shoot && Math.random() < .004) shoot = { x: W * (.25 + Math.random() * .6), y: H * Math.random() * .35, t: t };
+    if (shoot){ const u = (t - shoot.t) / .9; if (u > 1) shoot = null; else { const sx = shoot.x - u * 170, sy = shoot.y + u * 75, g = ctx.createLinearGradient(sx, sy, sx + 64, sy - 28);
+      g.addColorStop(0, 'rgba(255,255,255,' + (1 - u).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 64, sy - 28); ctx.stroke(); } }
     if (!still) requestAnimationFrame(frame);
   }
+  let shoot = null;
+  if (!still) document.querySelectorAll('.nums b').forEach(b => { const n = +b.dataset.n, t0 = performance.now() + 450;
+    (function f(now){ let k = Math.min(1, Math.max(0, (now - t0) / 1200)); k = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(n * k).toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(f); })(t0); });
   if (still) frame(8000); else requestAnimationFrame(frame);
 })();
 </script>
