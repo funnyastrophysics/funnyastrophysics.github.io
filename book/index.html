@@ -47,6 +47,16 @@
   .tool i{display:block;width:16px;height:16px;border-radius:50%}
   .tool i.hl{width:22px;height:10px;border-radius:3px}
   .tool svg{width:20px;height:20px}
+  .tool{position:relative}
+  .tool .cv{position:absolute;right:2px;bottom:0;font-size:9px;color:#aeb6c8;font-weight:400}
+  .tool.act svg{width:22px;height:22px}
+  .tool.act:disabled{opacity:.35;cursor:default}
+  .pal{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 12px;max-width:1084px;margin:0 8px 8px;background:#f4f6f9;border-radius:14px}
+  @media (min-width:1100px){ .pal{margin:0 auto 8px} }
+  .pal .lb{width:100%;font-size:12px;font-weight:700;color:#5b6475;margin-bottom:-2px}
+  .sw{width:32px;height:32px;border-radius:50%;border:0;padding:0;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  .sw.hl{border-radius:8px;width:40px}
+  .sw.on{box-shadow:0 0 0 2px #f4f6f9,0 0 0 4px #2f6fdf}
   .gap{flex:none;width:8px}
   .chk{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;color:#c8cfdd;margin-left:6px;white-space:nowrap}
   .saved{flex:none;font-size:12px;color:#8fd3a8;margin-left:auto;padding-left:8px;white-space:nowrap}
@@ -105,18 +115,16 @@
       <button class="ib" id="menuBtn" aria-label="메뉴">⋯</button>
     </div>
     <div class="row2" id="tools" hidden>
-      <button class="tool on" data-t="pen" data-c="#1d2330" aria-label="검정 펜"><i style="background:#1d2330"></i></button>
-      <button class="tool" data-t="pen" data-c="#d63a2f" aria-label="빨강 펜"><i style="background:#d63a2f"></i></button>
-      <button class="tool" data-t="pen" data-c="#2f6fdf" aria-label="파랑 펜"><i style="background:#2f6fdf"></i></button>
-      <button class="tool" data-t="hl" data-c="#ffd400" aria-label="노랑 형광펜"><i class="hl" style="background:#ffd400"></i></button>
-      <button class="tool" data-t="hl" data-c="#7be08f" aria-label="초록 형광펜"><i class="hl" style="background:#7be08f"></i></button>
-      <button class="tool" data-t="er" aria-label="지우개"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16l9-9 6 6-7 7H8z"/><path d="M9.5 10.5l6 6"/><path d="M12 20h8"/></svg></button>
+      <button class="tool on" id="penB" data-t="pen" title="볼펜 (한 번 더 누르면 색 고르기)" aria-label="볼펜"><i id="penDot"></i><b class="cv">▾</b></button>
+      <button class="tool" id="hlB" data-t="hl" title="형광펜 (한 번 더 누르면 색 고르기)" aria-label="형광펜"><i class="hl" id="hlDot"></i><b class="cv">▾</b></button>
+      <button class="tool" id="erB" data-t="er" title="지우개" aria-label="지우개"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16l9-9 6 6-7 7H8z"/><path d="M9.5 10.5l6 6"/><path d="M12 20h8"/></svg></button>
       <div class="gap"></div>
-      <button class="tool" id="undoB" aria-label="되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12h-2" transform="translate(0 -6)"/></svg></button>
-      <button class="tool" id="redoB" aria-label="다시 하기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12h-2" transform="translate(0 -6)"/></svg></button>
+      <button class="tool act" id="undoB" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+      <button class="tool act" id="redoB" title="다시 하기 (Ctrl+Shift+Z)" aria-label="다시 하기"><svg viewBox="0 0 24 24" fill="#fff"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg></button>
       <label class="chk"><input type="checkbox" id="fingerC"> 손가락으로도 쓰기</label>
       <span class="saved" id="saved"></span>
     </div>
+    <div class="pal" id="pal" hidden></div>
   </header>
   <main id="pages"></main>
 </div>
@@ -312,6 +320,8 @@ function doUndo(from, to, inv){ const a = from.pop(); if (!a) return; const list
   (inv ? a.del : a.add).forEach(s => { const k = list.indexOf(s); if (k >= 0) list.splice(k, 1); });
   (inv ? a.add : a.del).forEach(s => list.push(s));
   to.push(a); if (PG[a.p].cv) render(a.p); else go(a.p); markDirty(a.p); }
+function undoState(){ $('undoB').disabled = !undo.length; $('redoB').disabled = !redo.length; }
+setInterval(undoState, 300);
 $('undoB').onclick = () => doUndo(undo, redo, false);
 $('redoB').onclick = () => doUndo(redo, undo, true);
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? doUndo(redo, undo, true) : doUndo(undo, redo, false); } });
@@ -321,7 +331,19 @@ function setMode(m){ mode = m; document.body.classList.toggle('ink', m === 'ink'
   LS.set('jb-mode', m); }
 $('mView').onclick = () => setMode('view'); $('mInk').onclick = () => setMode('ink');
 $('fingerC').checked = LS.get('jb-finger') === '1'; $('fingerC').onchange = () => LS.set('jb-finger', $('fingerC').checked ? '1' : '0');
-document.querySelectorAll('.tool[data-t]').forEach(b => b.onclick = () => { document.querySelectorAll('.tool[data-t]').forEach(x => x.classList.remove('on')); b.classList.add('on'); tool = { t: b.dataset.t, c: b.dataset.c }; });
+const PENS = [['#1d2330','검정'],['#6b7280','회색'],['#e53935','빨강'],['#fb8c00','주황'],['#d4a000','노랑'],['#2e9e4f','초록'],['#00897b','청록'],['#039be5','하늘'],['#1e5bd8','파랑'],['#283593','남색'],['#7b3fc0','보라'],['#d81b78','분홍']];
+const HLS = [['#ffd400','노랑'],['#7be08f','초록'],['#ff8fc8','분홍'],['#7cc4ff','하늘'],['#ffb26b','주황']];
+const col = { pen: LS.get('jb-pen') || PENS[0][0], hl: LS.get('jb-hl') || HLS[0][0] };
+function paintDots(){ $('penDot').style.background = col.pen; $('hlDot').style.background = col.hl; }
+function pick(t){ tool = { t, c: col[t] }; ['penB', 'hlB', 'erB'].forEach(id => $(id).classList.toggle('on', $(id).dataset.t === t)); }
+function openPal(t){ const list = t === 'pen' ? PENS : HLS, P = $('pal');
+  P.innerHTML = '<div class="lb">' + (t === 'pen' ? '볼펜 색' : '형광펜 색') + '</div>' + list.map(([c, n]) => '<button class="sw' + (t === 'hl' ? ' hl' : '') + (c === col[t] ? ' on' : '') + '" data-c="' + c + '" title="' + n + '" aria-label="' + n + '" style="background:' + c + '"></button>').join('');
+  P.dataset.t = t; P.hidden = false; }
+$('pal').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; const t = $('pal').dataset.t; col[t] = b.dataset.c; LS.set('jb-' + t, col[t]); paintDots(); pick(t); $('pal').hidden = true; };
+['penB', 'hlB'].forEach(id => $(id).onclick = () => { const t = $(id).dataset.t;
+  if (tool.t === t && $('pal').hidden) openPal(t); else { $('pal').hidden = true; pick(t); } });
+$('erB').onclick = () => { $('pal').hidden = true; pick('er'); };
+paintDots(); pick('pen');
 if (LS.get('jb-mode') === 'ink') setMode('ink');
 
 function buildToc(){ const off = INFO.offset || 0;
