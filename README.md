@@ -50,3 +50,16 @@
     ```
   - `content.json` 모양은 `tools/teacher-encrypt.js` 맨 위 설명. 카드: icon(cap·doc·list·folder·star), title, desc, href(누르면 이동) 또는 soon(준비 중) 또는 files(내려받을 파일 목록)
   - 학생 이름이 든 세특처럼 개인 정보가 든 파일은 잠그더라도 올리지 않음(예시·양식·작성 도움 자료만)
+
+## 학과정보 자료 (`career/`, 2026-12-15 모음)
+
+- `career/majors.json`: 커리어넷(한국직업능력연구원) 학과정보를 조회순으로 모은 것. **대학교 1~200위, 전문대학 1~30위**(230개). 아직 화면은 없고, 첫 화면 '진로·진학 탐색' 카드의 '학과정보 탐색'(준비 중)에 쓸 자료
+  - 학과마다: rank(학교 종류 안 순위), type(대학교/전문대학), field(계열), views, summary(학과 개요), characteristics(학과 특성), interest(흥미와 적성), subjects2022(관련 고교 선택 과목, **2022 개정만**: 일반·진로·융합 선택) + subjects2022Source(커리어넷이 밝힌 원출처), univSubjects(대학 주요 교과목), qualifications(관련 자격증), jobs(관련 직업), after(졸업 후 진출 분야), url(원래 페이지)
+  - 원본에도 내용이 없어 빈 칸: 자율전공학부의 선택 과목, 교양자연과학부의 대학 교과목, 실용음악·작곡·무용·국악 계열의 자격증
+  - 관련 세부 학과는 아직 모으지 않음(선생님이 미뤄 둠)
+  - 화면에 쓸 때는 '출처: 커리어넷(한국직업능력연구원)'과 학과별 원래 페이지 링크를 적기
+- 다시 모으기(작업 공간 인터넷 허용 목록에 `www.career.go.kr` 필요, 230개에 15분쯤):
+  ```bash
+  bash tools/career/fetch.sh /tmp/career        # 목록·학과별 상세(작업 폴더는 올리지 않음: 상담 글 등 다른 내용도 있음)
+  python3 tools/career/extract.py /tmp/career   # → career/majors.json
+  ```
