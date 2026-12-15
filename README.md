@@ -6,7 +6,7 @@
 |---|---|---|
 | `/` | 이 첫 화면 (`index.html`) | funnyastrophysics.github.io (여기) |
 | `/physimul/` | 시뮬레이션·측정 도구·기출문제 | funnyastrophysics/physimul |
-| `/explorer/` | 탐구 주제 탐색기. 첫 화면에서는 '진로·진학 탐색' 카드의 '탐구 주제 찾아보기' 버튼(같은 카드의 '대학정보 탐색'·'대학 입결'은 준비 중) | funnyastrophysics/explorer |
+| `/explorer/` | 탐구 주제 탐색기. 첫 화면에서는 '진로·진학 탐색' 카드의 '탐구 주제 찾아보기' 버튼(같은 카드의 '학과정보 탐색'·'대학 입결'은 준비 중) | funnyastrophysics/explorer |
 | `/book/?b=physics` | 교재 웹 뷰어(물리학). 나머지 세 권은 '준비 중' | 여기 `book/` (원고는 physimul `book` 브랜치) |
 | `/teacher/` | 교사용 자료실(숨은 화면). 첫 화면에는 링크 없음 | 여기 `teacher/` |
 
