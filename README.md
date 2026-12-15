@@ -6,7 +6,7 @@
 |---|---|---|
 | `/` | 이 첫 화면 (`index.html`) | funnyastrophysics.github.io (여기) |
 | `/physimul/` | 시뮬레이션·측정 도구·기출문제 | funnyastrophysics/physimul |
-| `/explorer/` | 탐구 주제 탐색기. 첫 화면에서는 '진로·진학 탐색' 카드의 '탐구 주제 찾아보기' 버튼(같은 카드에 '학과정보 탐색'(`/career/`), '2028 대입 한눈에'(`/physimul/admission/`), '대학 입결'(준비 중)) | funnyastrophysics/explorer |
+| `/explorer/` | 탐구 주제 탐색기. 첫 화면에서는 '진로·진학 탐색' 카드의 '탐구 주제 찾아보기' 버튼(같은 카드에 '학과정보 탐색'(`/career/`), '2028 대입 한눈에'(`/physimul/admission/`), '우리 학교 교육과정'(준비 중, 2027년 1~2월 자료 받기로 함), '대학 입결'(준비 중)) | funnyastrophysics/explorer |
 | `/book/?b=physics` | 교재 웹 뷰어(물리학). 나머지 세 권은 '준비 중' | 여기 `book/` (원고는 physimul `book` 브랜치) |
 | `/career/` | 학과정보 탐색(커리어넷 학과정보 230개). 첫 화면 '진로·진학 탐색' 카드의 버튼 | 여기 `career/` |
 | `/teacher/` | 교사용 자료실(숨은 화면). 첫 화면에는 링크 없음 | 여기 `teacher/` |
