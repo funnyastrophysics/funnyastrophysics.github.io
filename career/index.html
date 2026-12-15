@@ -76,6 +76,11 @@
   .subj{display:grid;gap:10px}
   .subj div b{display:block;font-size:15px}
   .subj div span{display:block;font-size:14px;color:var(--sub);line-height:1.6}
+  .books{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+  .books li{font-size:15px;line-height:1.5;padding-left:16px;position:relative}
+  .books li::before{content:'📖';position:absolute;left:-4px;font-size:12px;top:2px}
+  .books li span{color:var(--sub);font-size:13px}
+  .rel{font-size:14px!important;color:var(--sub)}
   .explore{display:block;margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#1b2a55,#2f6fdf);color:#fff;text-decoration:none;font-weight:800;font-size:16px}
   .explore small{display:block;margin-top:4px;font-weight:400;font-size:13px;color:#d6e3ff;line-height:1.5}
   .orig{display:inline-flex;align-items:center;gap:4px;margin-top:16px;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--soft);border-radius:999px;padding:8px 14px}
@@ -104,7 +109,7 @@
 
   <section id="detail" hidden></section>
 
-  <footer>학과 정보 출처: <a href="https://www.career.go.kr/cloud/m/major/uList" target="_blank" rel="noopener">커리어넷(한국직업능력연구원)</a> 학과정보, 조회순 대학교 1~200위·전문대학 1~30위 (<span id="when"></span> 모음)<br>© 2026 이정태. All Rights Reserved.</footer>
+  <footer>학과 정보 출처: <a href="https://www.career.go.kr/cloud/m/major/uList" target="_blank" rel="noopener">커리어넷(한국직업능력연구원)</a> 학과정보, 조회순 대학교 1~200위·전문대학 1~30위 (<span id="when"></span> 모음) · 권장 도서: 강원도교육청 진로학업설계 가이드<br>© 2026 이정태. All Rights Reserved.</footer>
 </div>
 
 <script>
@@ -173,6 +178,8 @@
       + sec('관련 자격증', m.qualifications.length ? '<div class="pills">' + m.qualifications.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : '')
       + sec('관련 직업', m.jobs.length ? pills(m.jobs, 'j') + '<div class="src">직업을 누르면 그 직업과 관련된 학과를 찾아봐요</div>' : '')
       + sec('졸업 후 진출 분야', m.after.length ? '<div class="subj">' + m.after.map(a => '<div><b>' + esc(a.name) + '</b><span>' + esc(a.desc) + '</span></div>').join('') + '</div>' : '')
+      + sec('권장 도서', m.books && m.books.length ? '<ul class="books">' + m.books.map(x => '<li><b>' + esc(x.title) + '</b>' + (x.author ? ' <span>' + esc(x.author) + '</span>' : '') + '</li>').join('') + '</ul>' + (m.guideName ? '<div class="src">비슷한 학과인 \'' + esc(m.guideName) + '\'의 권장 도서예요</div>' : '') : '')
+      + sec('관련 세부 학과', m.related && m.related.length ? '<p class="rel">' + m.related.map(esc).join(', ') + '</p><div class="src">대학마다 이름이 다른 비슷한 학과예요</div>' : '')
       + sec('추천 진로 활동', m.activities && m.activities.length ? '<div class="subj">' + m.activities.map(a => '<div><b>' + esc(a.name) + '</b>' + (a.desc ? '<span>' + esc(a.desc) + '</span>' : '') + '</div>').join('') + '</div><div class="src">출처: 커리어넷 학과정보</div>' : '')
       + '<a class="explore" href="/explorer/#major=' + encodeURIComponent(stem(m.name)) + '">이 학과 선배들의 탐구 주제 보기 →<small>탐구 주제 탐색기에서 \'' + esc(stem(m.name)) + '\' 학과 합격생의 세특 탐구 주제를 찾아요. 수업 코드가 필요해요.</small></a>'
       + '<a class="orig" href="' + esc(m.url) + '" target="_blank" rel="noopener">커리어넷에서 더 보기 ↗</a>';
