@@ -31,14 +31,14 @@
   @keyframes up{to{opacity:1;transform:none}}
 
   /* ---------- 왼쪽 위 JT 아이콘 (5번 빠르게 누르면 교사용 화면) ---------- */
-  .logo{position:absolute;z-index:3;top:14px;left:16px;width:48px;height:48px;border-radius:22%;display:block;cursor:pointer;
+  .logo{position:absolute;z-index:3;top:14px;left:16px;width:48px;height:48px;border-radius:22%;display:block;cursor:default;
     touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;
     box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 1px rgba(140,175,255,.18);opacity:0;animation:logoIn .8s .15s cubic-bezier(.2,.7,.2,1) forwards;transition:transform .12s}
-  .logo.tap{transform:scale(.9)}
   @keyframes logoIn{from{opacity:0;translate:0 -8px;scale:.9}to{opacity:1;translate:0 0;scale:1}}
   @media (max-width:759px){ .hero .in{padding-top:80px} }
   @media (min-width:760px){ .logo{top:20px;left:24px;width:60px;height:60px} }
-  @media (min-width:1240px){ .logo{top:60px;left:40px;width:100px;height:100px} }
+  /* 넓은 화면: 글자 덩어리 왼쪽에 일정한 거리(아이콘 끝과 글자 사이 약 120칸), 좁으면 왼쪽 끝에서 40칸 */
+  @media (min-width:1240px){ .logo{top:60px;left:max(40px, calc(50vw - 676px));width:100px;height:100px} }
   /* 후루룩: 화면이 아이콘 속으로 빨려 들어감 */
   .slurp .hero .in,.slurp main{transition:transform .75s cubic-bezier(.55,0,.85,.35),opacity .6s .1s,filter .6s;transform:scale(.06) rotate(-25deg);opacity:0;filter:blur(3px)}
   .slurp .logo{transition:transform .9s cubic-bezier(.5,0,.3,1.4);transform:scale(1.25) rotate(360deg);z-index:61}
@@ -202,7 +202,6 @@
   logo.addEventListener('contextmenu', e => e.preventDefault());
   logo.addEventListener('click', () => {
     if (going) return;
-    logo.classList.add('tap'); setTimeout(() => logo.classList.remove('tap'), 110);
     const now = performance.now(); taps = taps.filter(t => now - t < WITHIN); taps.push(now);
     if (taps.length >= NEED){ going = true; slurp(); }
   });
