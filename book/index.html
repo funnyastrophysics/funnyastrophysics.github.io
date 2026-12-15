@@ -50,6 +50,7 @@
   .tool{position:relative}
   .tool .cv{position:absolute;right:2px;bottom:0;font-size:9px;color:#aeb6c8;font-weight:400}
   .tool.act svg{width:22px;height:22px}
+  .tool i.multi{background:conic-gradient(#e53935,#fb8c00,#d4a000,#2e9e4f,#039be5,#1e5bd8,#7b3fc0,#d81b78,#e53935)!important;box-shadow:0 0 0 2px #2c3446,0 0 0 3px var(--pc,transparent)}
   .tool.act:disabled{opacity:.35;cursor:default}
   .pal{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 12px;max-width:1084px;margin:0 8px 8px;background:#f4f6f9;border-radius:14px}
   @media (min-width:1100px){ .pal{margin:0 auto 8px} }
@@ -115,7 +116,10 @@
       <button class="ib" id="menuBtn" aria-label="메뉴">⋯</button>
     </div>
     <div class="row2" id="tools" hidden>
-      <button class="tool on" id="penB" data-t="pen" title="볼펜 (한 번 더 누르면 색 고르기)" aria-label="볼펜"><i id="penDot"></i><b class="cv">▾</b></button>
+      <button class="tool qp on" data-q="#1d2330" title="검정 볼펜" aria-label="검정 볼펜"><i style="background:#1d2330"></i></button>
+      <button class="tool qp" data-q="#e53935" title="빨강 볼펜" aria-label="빨강 볼펜"><i style="background:#e53935"></i></button>
+      <button class="tool qp" data-q="#1e5bd8" title="파랑 볼펜" aria-label="파랑 볼펜"><i style="background:#1e5bd8"></i></button>
+      <button class="tool" id="penB" data-t="pen" title="다른 색 볼펜 (12색)" aria-label="다른 색 볼펜"><i id="penDot" class="multi"></i><b class="cv">▾</b></button>
       <button class="tool" id="hlB" data-t="hl" title="형광펜 (한 번 더 누르면 색 고르기)" aria-label="형광펜"><i class="hl" id="hlDot"></i><b class="cv">▾</b></button>
       <button class="tool" id="erB" data-t="er" title="지우개" aria-label="지우개"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16l9-9 6 6-7 7H8z"/><path d="M9.5 10.5l6 6"/><path d="M12 20h8"/></svg></button>
       <div class="gap"></div>
@@ -332,16 +336,20 @@ function setMode(m){ mode = m; document.body.classList.toggle('ink', m === 'ink'
 $('mView').onclick = () => setMode('view'); $('mInk').onclick = () => setMode('ink');
 $('fingerC').checked = LS.get('jb-finger') === '1'; $('fingerC').onchange = () => LS.set('jb-finger', $('fingerC').checked ? '1' : '0');
 const PENS = [['#1d2330','검정'],['#6b7280','회색'],['#e53935','빨강'],['#fb8c00','주황'],['#d4a000','노랑'],['#2e9e4f','초록'],['#00897b','청록'],['#039be5','하늘'],['#1e5bd8','파랑'],['#283593','남색'],['#7b3fc0','보라'],['#d81b78','분홍']];
+const QUICK = ['#1d2330', '#e53935', '#1e5bd8'];
 const HLS = [['#ffd400','노랑'],['#7be08f','초록'],['#ff8fc8','분홍'],['#7cc4ff','하늘'],['#ffb26b','주황']];
 const col = { pen: LS.get('jb-pen') || PENS[0][0], hl: LS.get('jb-hl') || HLS[0][0] };
-function paintDots(){ $('penDot').style.background = col.pen; $('hlDot').style.background = col.hl; }
-function pick(t){ tool = { t, c: col[t] }; ['penB', 'hlB', 'erB'].forEach(id => $(id).classList.toggle('on', $(id).dataset.t === t)); }
+function paintDots(){ $('penDot').style.setProperty('--pc', QUICK.indexOf(col.pen) < 0 ? col.pen : 'transparent'); $('hlDot').style.background = col.hl; }
+function pick(t){ tool = { t, c: col[t] }; const q = t === 'pen' && QUICK.indexOf(col.pen) >= 0;
+  ['hlB', 'erB'].forEach(id => $(id).classList.toggle('on', $(id).dataset.t === t)); $('penB').classList.toggle('on', t === 'pen' && !q);
+  document.querySelectorAll('.qp').forEach(b => b.classList.toggle('on', q && b.dataset.q === col.pen)); }
+document.querySelectorAll('.qp').forEach(b => b.onclick = () => { $('pal').hidden = true; col.pen = b.dataset.q; LS.set('jb-pen', col.pen); paintDots(); pick('pen'); });
 function openPal(t){ const list = t === 'pen' ? PENS : HLS, P = $('pal');
   P.innerHTML = '<div class="lb">' + (t === 'pen' ? '볼펜 색' : '형광펜 색') + '</div>' + list.map(([c, n]) => '<button class="sw' + (t === 'hl' ? ' hl' : '') + (c === col[t] ? ' on' : '') + '" data-c="' + c + '" title="' + n + '" aria-label="' + n + '" style="background:' + c + '"></button>').join('');
   P.dataset.t = t; P.hidden = false; }
 $('pal').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; const t = $('pal').dataset.t; col[t] = b.dataset.c; LS.set('jb-' + t, col[t]); paintDots(); pick(t); $('pal').hidden = true; };
-['penB', 'hlB'].forEach(id => $(id).onclick = () => { const t = $(id).dataset.t;
-  if (tool.t === t && $('pal').hidden) openPal(t); else { $('pal').hidden = true; pick(t); } });
+$('penB').onclick = () => { if ($('pal').hidden || $('pal').dataset.t !== 'pen') openPal('pen'); else $('pal').hidden = true; };
+$('hlB').onclick = () => { if (tool.t === 'hl' && $('pal').hidden) openPal('hl'); else { $('pal').hidden = true; pick('hl'); } };
 $('erB').onclick = () => { $('pal').hidden = true; pick('er'); };
 paintDots(); pick('pen');
 if (LS.get('jb-mode') === 'ink') setMode('ink');
