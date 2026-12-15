@@ -31,6 +31,24 @@
   .soon .ico{filter:grayscale(.6);opacity:.7}
   .soon .tag{align-self:flex-start;font-size:12px;color:var(--sub);background:#eceef2;border-radius:6px;padding:3px 8px;margin-top:12px}
   .note{margin:18px 2px 0;font-size:13px;color:var(--sub);line-height:1.6}
+  .lock{max-width:440px;margin:6px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 20px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.12)}
+  .lock h2{margin:0 0 6px;font-size:19px}
+  .lock p{margin:0;color:var(--sub);font-size:14px;line-height:1.55}
+  .lock .row{display:flex;gap:8px;margin-top:14px}
+  .lock input[type=password]{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;color:var(--ink)}
+  .lock input[type=password]:focus{outline:2px solid #bcd0f7;border-color:var(--accent)}
+  .lock button{font:inherit;font-size:15px;font-weight:700;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+  .lock button:disabled{opacity:.6}
+  .keep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:14px;color:var(--ink);cursor:pointer}
+  .keep small{color:var(--sub);font-size:12px}
+  .keep input{width:18px;height:18px;margin:0}
+  .msg{min-height:1.4em;margin-top:8px!important;color:#c0392b!important;font-weight:600}
+  .files{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .files button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:14px;font-weight:600;padding:9px 12px;border-radius:10px;border:0;background:#eef3fd;color:var(--accent);cursor:pointer}
+  .files button:hover{background:#dde8fc}
+  .files button small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px;white-space:nowrap}
+  .files button.busy{opacity:.6}
+  .linkish{font:inherit;font-size:13px;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
   footer{color:var(--sub);font-size:12px;text-align:center;margin-top:30px;line-height:1.7}
   /* 첫 화면에서 '후루룩' 넘어왔을 때: 빛이 걷히며 나타남 */
   #arrive{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(circle at 8% 6%,#ebf3ff 0%,#78aaff 45%,#2f6fdf 100%);animation:arrive .7s ease-out forwards}
@@ -50,27 +68,76 @@
   <h1>교사용 자료실<span class="badge">TEACHER</span></h1>
   <p class="hint">세특 자료, 진학 자료처럼 수업 준비에 쓰는 것들을 모아 두는 곳이에요.</p>
 
-  <div class="grid">
-    <a class="item" href="/physimul/admission/">
-      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/></svg></div>
-      <h2>2028 대입 정리<span class="arr">→</span></h2>
-      <p>대학별·전형별로 바뀌는 점, 용어 정리. 연수 자료 쪽수를 함께 적어 두었어요</p>
-    </a>
-    <div class="item soon">
-      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 15.5h5M10 19h3"/></svg></div>
-      <h2>세특 자료</h2>
-      <p>과목별 세부능력 및 특기사항 예시와 작성 도움 자료</p>
-      <span class="tag">준비 중</span>
-    </div>
-    <div class="item soon">
-      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
-      <h2>수업·평가 자료</h2>
-      <p>수업 원고, 출제용 변형 문제 같은 선생님용 자료</p>
-      <span class="tag">준비 중</span>
-    </div>
+  <form class="lock" id="lock" autocomplete="off">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h2>교사용 암호</h2>
+    <p>선생님만 보는 자료예요. 교사용 암호를 넣어 주세요.</p>
+    <div class="row"><input id="code" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="교사용 암호" placeholder="암호"><button type="submit" id="go">열기</button></div>
+    <label class="keep"><input type="checkbox" id="keep"> 이 기기에서 기억하기 <small>(학생도 쓰는 컴퓨터에서는 고르지 마세요)</small></label>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+  <div id="content" hidden>
+    <div class="grid" id="grid"></div>
+    <p class="note">자료는 교사용 암호로 잠가서 올려요. <button type="button" class="linkish" id="relock">이 기기에서 잠그기</button></p>
   </div>
   <footer>© 2026 이정태. All Rights Reserved.</footer>
 </div>
+<script>
+// 교사용 자료: meta.json(교사용 암호로 잠근 목록)을 풀어서 카드로 보여 줌. 암호는 저장소에 적지 않음
+(function(){
+  const KEYNAME = 'jt-teacher', $ = id => document.getElementById(id);
+  const store = { get(){ try { return localStorage.getItem(KEYNAME) || sessionStorage.getItem(KEYNAME); } catch (e) { return null; } },
+    set(c, keep){ try { sessionStorage.setItem(KEYNAME, c); if (keep) localStorage.setItem(KEYNAME, c); } catch (e) {} },
+    clear(){ try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e) {} } };
+  const ICONS = {
+    cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/>',
+    doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 15.5h5M10 19h3"/>',
+    list: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>' };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  let KEY = null, META = null;
+  async function decrypt(buf){ buf = buf instanceof Uint8Array ? buf : new Uint8Array(buf); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12) }, KEY, buf.subarray(12)); }
+  async function unlock(code){
+    if (!META) META = await (await fetch('meta.json', { cache: 'no-cache' })).json();
+    const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+    KEY = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(META.salt), iterations: META.iter, hash: 'SHA-256' }, k0, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await decrypt(b64(META.data))));
+  }
+  function render(data){
+    $('grid').innerHTML = (data.cards || []).map((c, i) => {
+      const ico = '<div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[c.icon] || ICONS.doc) + '</svg></div>';
+      const files = (c.files || []).length ? '<div class="files">' + c.files.map((f, j) => '<button type="button" data-c="' + i + '" data-f="' + j + '">' + esc(f.name) + '<small>' + size(f.size) + '</small></button>').join('') + '</div>' : '';
+      if (c.href) return '<a class="item" href="' + esc(c.href) + '">' + ico + '<h2>' + esc(c.title) + '<span class="arr">→</span></h2><p>' + esc(c.desc) + '</p></a>';
+      return '<div class="item' + (c.soon ? ' soon' : '') + '">' + ico + '<h2>' + esc(c.title) + '</h2><p>' + esc(c.desc) + '</p>' + files + (c.soon ? '<span class="tag">준비 중</span>' : '') + '</div>';
+    }).join('');
+    $('grid').onclick = async e => {
+      const b = e.target.closest('button[data-f]'); if (!b) return; e.preventDefault();
+      const f = data.cards[b.dataset.c].files[b.dataset.f]; if (b.classList.contains('busy')) return; b.classList.add('busy');
+      try {
+        const buf = await (await fetch('files/' + f.bin)).arrayBuffer();
+        const url = URL.createObjectURL(new Blob([await decrypt(buf)], { type: f.mime || 'application/octet-stream' }));
+        const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } catch (err) { alert('파일을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+      b.classList.remove('busy');
+    };
+    $('lock').hidden = true; $('content').hidden = false;
+  }
+  async function tryOpen(code, keep, quiet){
+    $('go').disabled = true; $('msg').textContent = quiet ? '' : '여는 중…';
+    try { render(await unlock(code)); store.set(code, keep); $('msg').textContent = ''; }
+    catch (err) { if (!quiet) $('msg').textContent = (err && err.name === 'OperationError') ? '암호가 맞지 않아요.' : '자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; else store.clear(); }
+    $('go').disabled = false;
+  }
+  if (!(window.crypto && crypto.subtle)){ $('msg').textContent = '이 화면은 https:// 주소에서만 열려요. 주소창의 http를 https로 바꿔 주세요.'; $('go').disabled = true; return; }
+  $('lock').addEventListener('submit', e => { e.preventDefault(); const c = $('code').value.trim(); if (c) tryOpen(c, $('keep').checked); });
+  $('relock').addEventListener('click', () => { store.clear(); KEY = null; $('content').hidden = true; $('grid').innerHTML = ''; $('lock').hidden = false; $('code').value = ''; $('code').focus(); });
+  const saved = store.get(); if (saved) { let keep = false; try { keep = !!localStorage.getItem(KEYNAME); } catch (e) {} $('keep').checked = keep; tryOpen(saved, keep, true); }
+})();
+</script>
 <!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
 <style>
 body{word-break:keep-all}

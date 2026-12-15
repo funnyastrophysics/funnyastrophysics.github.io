@@ -38,4 +38,14 @@
   - 도메인 맨 위(`/favicon.ico`, `/apple-touch-icon.png`)에 있어서, 아이콘을 따로 정하지 않은 `/physimul/`·`/explorer/` 화면도 같은 아이콘을 씀
 - **숨은 기능:** 첫 화면 왼쪽 위 JT 아이콘을 2초 안에 5번 누르면 화면이 아이콘 속으로 '후루룩' 빨려 들어가고 `/teacher/`로 넘어감(`index.html` 맨 아래 스크립트). 넘어간 화면은 빛이 걷히며 나타남(`sessionStorage`의 `jt-warp`)
 - `teacher/index.html`: '뒤로 링크 → h1 → p.hint' 순서라 physimul의 공통 테마 조각(`src/theme.html`)을 그대로 붙여 넣음. 조각을 고치면 여기도 다시 붙여 넣기
-- **주의:** 숨은 화면일 뿐 잠금이 아님(공개 저장소라 누구나 주소를 알 수 있음). 학생 이름이 든 세특 같은 개인 정보는 올리지 않음. 선생님만 볼 자료는 수업 코드와 다른 '교사용 암호'로 암호화해서 올리기(학생도 수업 코드를 앎)
+- **교사용 암호로 잠금**(수업 코드와 다른 암호, 2026-12-15). 암호는 저장소 어디에도 적지 않음. 선생님이 대화에서 알려 주심
+  - 화면: 암호를 넣어야 카드 목록이 보임. '이 기기에서 기억하기'를 고르면 기기에 저장(`localStorage`의 `jt-teacher`), 안 고르면 창을 닫으면 잊음. '이 기기에서 잠그기'로 지움
+  - `teacher/meta.json`: 카드 목록(AES-GCM, PBKDF2 20만 번). `teacher/files/<내용으로 만든 이름>.bin`: 잠근 파일(원래 이름은 잠긴 목록 안에만 있음). 누르면 기기에서 풀어서 원래 이름으로 내려받음
+  - 원본은 `teacher-src/`(`content.json`, `files/`). **저장소에 올리지 않음**(.gitignore). 작업 공간이 새로 시작되면 되살려서 고침:
+    ```bash
+    TEACHER_CODE=교사용암호 node tools/teacher-decrypt.js   # teacher/ → teacher-src/
+    # teacher-src/content.json을 고치고, 올릴 파일은 teacher-src/files/에 넣기
+    TEACHER_CODE=교사용암호 node tools/teacher-encrypt.js   # teacher-src/ → teacher/ (목록에서 뺀 파일의 .bin은 지움)
+    ```
+  - `content.json` 모양은 `tools/teacher-encrypt.js` 맨 위 설명. 카드: icon(cap·doc·list·folder·star), title, desc, href(누르면 이동) 또는 soon(준비 중) 또는 files(내려받을 파일 목록)
+  - 학생 이름이 든 세특처럼 개인 정보가 든 파일은 잠그더라도 올리지 않음(예시·양식·작성 도움 자료만)
