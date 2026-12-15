@@ -64,6 +64,8 @@
   .sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px}
   .sub a{font-size:13px;padding:6px 11px;border-radius:999px;background:#eef3fd;color:var(--accent);text-decoration:none;font-weight:700;transition:background .2s}
   .sub a:hover{background:#dde8fc}
+  .sub .off{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:6px 11px;border-radius:999px;background:#f1f2f5;color:#8a93a3;font-weight:700;cursor:default}
+  .sub .off small{font-size:11px;font-weight:600;color:#a3abb9}
   .soon{background:rgba(255,255,255,.6);border-style:dashed}
   .soon .tag{display:inline-block;font-size:12px;color:var(--sub);background:#eceef2;border-radius:6px;padding:3px 8px;margin-top:12px}
   .books{margin-top:30px;opacity:0;transform:translateY(18px);animation:up .7s .8s cubic-bezier(.2,.7,.2,1) forwards}
@@ -109,11 +111,12 @@
       <p>수능·모의평가·학력평가 물리Ⅰ·Ⅱ를 단원별로. 수업 코드가 필요해요</p>
       <div class="sub"><a href="/physimul/practice/">단원별 기출문제</a><a href="/physimul/practice/exam.html">모의고사 만들기</a></div>
     </div>
-    <a class="item go c3" href="/explorer/">
+    <div class="item go c3">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor" fill-opacity=".25"/></svg></div>
-      <h2>탐구 주제 탐색기<span class="arr">→</span></h2>
-      <p>관심 있는 낱말로 탐구 주제와 사례를 찾아봐요</p>
-    </a>
+      <h2>진로·진학 탐색</h2>
+      <p>탐구 주제를 찾고, 대학 정보와 입시 결과를 살펴봐요</p>
+      <div class="sub"><a href="/explorer/">탐구 주제 찾아보기</a><span class="off">대학정보 탐색<small>준비 중</small></span><span class="off">대학 입결<small>준비 중</small></span></div>
+    </div>
   </div>
   <section class="books">
     <h2 class="sec">수업 교재 <small>웹에서 보고 바로 필기해요</small></h2>
