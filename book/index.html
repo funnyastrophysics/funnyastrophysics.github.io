@@ -72,6 +72,8 @@
   body:not(.ink) .pg canvas{touch-action:pan-x pan-y pinch-zoom}
 
   /* 차례·메뉴 */
+  #simBtn{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;border:0;border-radius:999px;padding:10px 15px;font:inherit;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1b2a55,#2f6fdf);box-shadow:0 8px 22px -8px rgba(16,24,40,.55);cursor:pointer}
+  body.ink #simBtn{display:none}
   .sheet{position:fixed;inset:0;z-index:20;background:rgba(10,14,24,.45);display:flex;justify-content:flex-end}
   .sheet .pane{width:min(380px,92vw);height:100%;background:#fff;overflow:auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom));box-shadow:-10px 0 30px rgba(0,0,0,.2)}
   .pane h2{font-size:17px;margin:4px 4px 10px;display:flex;justify-content:space-between;align-items:center}
@@ -135,6 +137,12 @@
   <main id="pages"></main>
 </div>
 
+<button id="simBtn" type="button" hidden>🔬 시뮬레이션</button>
+<div class="sheet" id="simS" hidden><div class="pane">
+  <h2>이 단원의 시뮬레이션 <button data-close aria-label="닫기">×</button></h2>
+  <div class="toc" id="simL"></div>
+  <p class="note">물리 수업 실험실에서 열려요. 휴대폰의 뒤로 버튼(←)을 누르면 보던 쪽으로 돌아와요.</p>
+</div></div>
 <div class="sheet" id="tocS" hidden><div class="pane">
   <h2>차례 <button data-close aria-label="닫기">×</button></h2>
   <form class="jump" id="jumpF"><input id="jumpI" type="number" inputmode="numeric" placeholder="책 쪽 번호" aria-label="책 쪽 번호"><button>이동</button></form>
@@ -154,11 +162,26 @@
 (function(){
 'use strict';
 const BOOKS = {
-  physics:   { title: '물리학', ready: true },
+  physics:   { title: '물리학', ready: true, sims: [[7, []], [8, ['torque', 'forces']], [12, ['accel', 'pulley', 'projectile']], [17, ['collision']], [21, ['energy']], [25, ['energy', 'heating', 'engine']],
+    [29, []], [30, ['efield', 'charging']], [36, ['circuit']], [41, ['capacitor']], [46, ['magnet']], [51, ['bfield', 'motor', 'lorentz']], [56, ['induction', 'generator']],
+    [63, []], [64, ['wave', 'superposition', 'slit', 'polarization']], [71, ['optics']], [79, ['photoelectric']], [87, ['atom', 'spectrum', 'rutherford']], [92, ['diode']], [99, ['relativity', 'spacetime']], [107, []]] },
   mechanics: { title: '역학과 에너지' },
   emq:       { title: '전자기와 양자' },
-  advanced:  { title: '고급 물리학', ready: true },
+  advanced:  { title: '고급 물리학', ready: true, sims: [[7, []], [8, ['projectile', 'circular']], [15, ['forces', 'pulley']], [22, ['energy']], [29, ['energy', 'shm']], [34, ['collide2d']], [38, ['collision', 'collide2d']],
+    [47, ['rotation', 'torque', 'precession']], [58, ['orbit']], [65, ['gas']], [71, ['gas', 'engine']], [78, ['engine']], [93, []], [94, ['gauss', 'efield']], [101, ['efield']], [108, ['capacitor']], [114, ['kirchhoff', 'circuit']],
+    [119, ['bfield3d', 'bfield']], [128, ['induction', 'generator']], [134, ['rlc', 'capacitor']], [139, ['rlc', 'generator']], [153, ['maxwell']], [161, ['emwave']], [167, []], [168, ['optics']], [185, ['superposition']],
+    [188, ['slit', 'soundinterf', 'michelson']], [195, ['slit']], [204, ['polarization']], [213, []], [214, ['equivalence']], [220, ['relativity', 'spacetime']], [235, ['equivalence']], [242, ['photoelectric', 'blackbody']],
+    [252, ['slit']], [256, ['rutherford', 'atom', 'spectrum']], [262, ['well', 'tunnel']], [269, ['diode']], [278, ['particles']], [295, []]] },
 };
+// 시뮬레이션 이름(물리 수업 실험실 /physimul/sim/<이름>/)
+const SIMT = { accel: '등가속도 운동과 정지 거리', atom: '현대의 원자 모형', bfield: '전류에 의한 자기장', bfield3d: '전류가 만드는 자기장 (입체)', blackbody: '흑체복사와 콤프턴 산란', capacitor: '축전기와 인덕터 회로',
+  charging: '정전기 유도와 유전 분극', circuit: '저항의 직렬·병렬 회로', circular: '등속 원운동', collide2d: '평면 충돌과 질량 중심', collision: '일차원 충돌과 운동량 보존', diode: '반도체와 다이오드 회로',
+  efield: '전기장과 전기력선', emwave: '전자기파', energy: '역학적 에너지 보존', engine: '열기관의 순환 과정', equivalence: '등가 원리와 블랙홀', forces: '힘의 합성과 빗면', gas: '기체 분자 상자',
+  gauss: '가우스 법칙과 도체', generator: '발전기', heating: '비열과 잠열 (가열 곡선)', induction: '전자기 유도', kirchhoff: '키르히호프 법칙', lorentz: '로런츠 힘', magnet: '자성체와 자기 구역',
+  maxwell: '맥스웰 방정식', michelson: '마이컬슨 간섭계', motor: '전동기와 스피커', optics: '빛의 굴절과 렌즈·거울', orbit: '인공위성과 탈출 속도', particles: '기본 입자와 핵반응', photoelectric: '광전 효과',
+  polarization: '빛의 편광', precession: '팽이와 세차 운동', projectile: '포물선 운동', pulley: '실로 연결된 물체의 운동', relativity: '빛 시계와 시간 팽창', rlc: '교류 회로와 공진',
+  rotation: '회전 운동과 각운동량', rutherford: '알파 입자 산란 실험', shm: '단진동', slit: '이중 슬릿과 회절', soundinterf: '음파의 간섭', spacetime: '시공간 도표 (민코프스키)',
+  spectrum: '원자의 에너지 준위와 스펙트럼', superposition: '파동의 중첩', torque: '돌림힘과 평형', tunnel: '터널 효과', wave: '탄성파의 진행, 반사, 투과', well: '무한 퍼텐셜 우물' };
 const $ = id => document.getElementById(id);
 const bid = (new URLSearchParams(location.search).get('b') || 'physics').replace(/[^a-z]/g, '');
 const BK = BOOKS[bid];
@@ -252,7 +275,7 @@ function pageAtCenter(){ const y = innerHeight * 0.4; let best = 1, bd = 1e9;
   return best; }
 let scT = null;
 function onScroll(){ cur = pageAtCenter(); const off = INFO.offset || 0, bp = cur - off;
-  $('pgBtn').textContent = (bp >= 1 ? bp + '쪽' : '앞부분') + ' · ' + cur + '/' + N;
+  $('pgBtn').textContent = (bp >= 1 ? bp + '쪽' : '앞부분') + ' · ' + cur + '/' + N; syncSim();
   clearTimeout(scT); scT = setTimeout(() => { LS.set('jb-last-' + bid, cur); unloadFar(); }, 300); }
 function go(p, instant){ p = Math.max(1, Math.min(N, p)); const top = PG[p].el.getBoundingClientRect().top + scrollY - $('bar').offsetHeight - 6; scrollTo({ top, behavior: instant ? 'auto' : 'smooth' }); cur = p; setTimeout(onScroll, instant ? 30 : 500); }
 
@@ -357,10 +380,16 @@ function buildToc(){ const off = INFO.offset || 0;
   $('toc').innerHTML = INFO.toc.map(([n, p]) => { const lv = /^[ⅠⅡⅢⅣ]|^부록|^표지|^차례|^오리엔테이션/.test(n) ? 0 : /^\d\s/.test(n) ? 1 : 2, bp = p - off;
     return '<a href="#" class="l' + lv + '" data-p="' + p + '">' + n + '<span>' + (bp >= 1 ? bp : '') + '</span></a>'; }).join('');
   $('toc').onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); close(); go(+a.dataset.p); }; }
-const sheets = ['tocS', 'menuS'];
+const sheets = ['tocS', 'menuS', 'simS'];
 function close(){ sheets.forEach(s => $(s).hidden = true); }
 sheets.forEach(s => $(s).addEventListener('click', e => { if (e.target.id === s || e.target.closest('[data-close]')) close(); }));
 $('pgBtn').onclick = () => { $('tocS').hidden = false; };
+// 보고 있는 쪽(PDF 쪽 번호)이 속한 절의 시뮬레이션: sims 표에서 시작 쪽이 지금 쪽 이하인 마지막 칸
+function simsAt(p){ const t = BK.sims || []; let r = []; for (const [s, l] of t){ if (s <= p) r = l; else break; } return r.filter(x => SIMT[x]); }
+let simKey = '';
+function syncSim(){ const l = simsAt(cur), k = l.join(); if (k === simKey) return; simKey = k; $('simBtn').hidden = !l.length;
+  $('simL').innerHTML = l.map(x => '<a href="/physimul/sim/' + x + '/"><b>' + SIMT[x] + '</b><span>▶</span></a>').join(''); }
+$('simBtn').onclick = () => { $('simS').hidden = false; };
 $('menuBtn').onclick = () => { $('menuS').hidden = false; };
 $('jumpF').onsubmit = e => { e.preventDefault(); const v = +$('jumpI').value; if (!v) return; close(); go(v + (INFO.offset || 0)); };
 
