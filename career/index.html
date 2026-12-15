@@ -23,6 +23,12 @@
   .seg button.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px rgba(16,24,40,.12)}
   .search{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
   .search input{width:100%;font-size:16px;padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);outline:none}
+  .sbox{position:relative}
+  .search input{padding-right:46px}
+  .search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+  .qclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:#e9ecf1;color:var(--sub);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+  .qclr:hover{background:#dfe3ea;color:var(--ink)}
+  .qclr[hidden]{display:none}
   .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,223,.15)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chips button{border:1px solid transparent;background:#e9ecf1;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
@@ -30,10 +36,6 @@
   .chips button.on{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
   .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
   .row2 select{font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:100%}
-  .row2 #subj{flex:1;min-width:0}
-  .quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--sub)}
-  .quick button{border:1px dashed #b9c9ec;background:none;color:var(--accent);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}
-  .quick button.on{border-style:solid;background:var(--soft)}
   .count{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--sub);margin:14px 2px 8px}
   .count button{border:0;background:none;color:var(--accent);font-size:14px;cursor:pointer;padding:0}
   .list{display:grid;gap:10px}
@@ -75,24 +77,6 @@
   .subj div b{display:block;font-size:15px}
   .subj div span{display:block;font-size:14px;color:var(--sub);line-height:1.6}
   .orig{display:inline-flex;align-items:center;gap:4px;margin-top:16px;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--soft);border-radius:999px;padding:8px 14px}
-  .mode{display:flex;gap:8px;margin:2px 0 10px}
-  .mode button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 0;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer}
-  .mode button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .rhelp{font-size:14px;color:var(--sub);margin:12px 2px 10px;line-height:1.6}
-  .mine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:34px;padding:8px 10px;background:var(--panel);border:1px dashed #b9c9ec;border-radius:12px;font-size:13px;color:var(--sub)}
-  .mine button{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:4px 10px 4px 11px;font-size:13px;font-weight:700;cursor:pointer}
-  .mine button::after{content:" ×";opacity:.8}
-  .groups{margin-top:10px;display:grid;gap:8px}
-  .groups details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 12px}
-  .groups summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-weight:700;font-size:15px;cursor:pointer}
-  .groups summary::-webkit-details-marker{display:none}
-  .groups summary::after{content:"›";color:var(--sub);font-size:18px;transition:transform .2s}
-  .groups details[open] summary::after{transform:rotate(90deg)}
-  .groups summary small{margin-left:auto;margin-right:10px;color:var(--accent);font-size:13px}
-  .groups .chips{padding:0 0 12px}
-  .meter{height:5px;border-radius:99px;background:#e9ecf1;margin-top:8px;overflow:hidden}
-  .meter i{display:block;height:100%;background:linear-gradient(90deg,#7fb2ff,#2f6fdf);border-radius:99px}
-  .pills .pick{background:#fff3b8;border-color:#e6c75a;color:var(--ink);font-weight:700}
   footer{color:var(--sub);font-size:12px;text-align:center;margin-top:30px;line-height:1.7}
   footer a{color:var(--sub)}
 </style>
@@ -106,26 +90,14 @@
   <p class="hint">학과에서 무엇을 배우는지, 고등학교에서 어떤 과목을 들으면 좋은지 찾아봐요</p>
 
   <section id="listView">
-    <div class="mode" id="mode"><button data-m="find" class="on">학과 찾기</button><button data-m="rec">내 과목으로 추천</button></div>
     <div class="seg" id="kind" role="tablist"><button data-k="대학교" class="on">대학교 <small id="nU"></small></button><button data-k="전문대학">전문대학 <small id="nJ"></small></button></div>
-    <div id="findBox">
-    <div class="search"><input id="q" type="search" placeholder="학과·직업·자격증 찾기 (예: 반도체)" autocomplete="off" aria-label="찾기"></div>
+    <div class="search"><div class="sbox"><input id="q" type="search" placeholder="학과·직업·자격증 찾기 (예: 반도체)" autocomplete="off" aria-label="찾기"><button type="button" class="qclr" id="qclr" aria-label="검색어 지우기" hidden>×</button></div></div>
     <div class="chips" id="fields"></div>
     <div class="row2">
-      <select id="subj" aria-label="고교 선택 과목"></select>
       <select id="sort" aria-label="순서"><option value="rank">인기순</option><option value="name">가나다순</option></select>
     </div>
-    <div class="quick">물리 과목 추천 학과: <button data-s="물리학">물리학</button><button data-s="역학과 에너지">역학과 에너지</button><button data-s="전자기와 양자">전자기와 양자</button></div>
     <div class="count"><span id="count"></span><button id="reset" hidden>조건 지우기</button></div>
     <div class="list" id="list"></div>
-    </div>
-    <div id="recBox" hidden>
-      <p class="rhelp">지금까지 들었거나 앞으로 들을 <b>선택 과목</b>을 골라 주세요. 고른 과목과 많이, 그리고 <b>특별하게</b> 겹치는 학과부터 보여 줘요. 공통 과목(공통국어 등)은 모든 학과에 해당해서 목록에 없어요.</p>
-      <div class="mine" id="mine"></div>
-      <div class="groups" id="groups"></div>
-      <div class="count"><span id="rcount"></span><button id="rclear" hidden>모두 지우기</button></div>
-      <div class="list" id="rlist"></div>
-    </div>
   </section>
 
   <section id="detail" hidden></section>
@@ -138,27 +110,10 @@
 (function(){
   const $ = id => document.getElementById(id);
   const PHY = ['물리학', '역학과 에너지', '전자기와 양자'];
-  // 2022 개정 선택 과목을 교과로 묶음(목록에 없는 과목은 '그 밖의 과목')
-  const AREAS = [
-    ['국어', ['화법과 언어', '독서와 작문', '문학', '주제 탐구 독서', '문학과 영상', '직무 의사소통', '독서 토론과 글쓰기', '매체 의사소통', '언어생활 탐구']],
-    ['수학', ['대수', '미적분Ⅰ', '확률과 통계', '기하', '미적분Ⅱ', '경제 수학', '인공지능 수학', '수학과 문화', '실용 통계', '수학과제 탐구']],
-    ['영어', ['영어Ⅰ', '영어Ⅱ', '영어 독해와 작문', '영미 문학 읽기', '영어 발표와 토론', '심화 영어', '심화 영어 독해와 작문', '직무 영어', '실생활 영어 회화', '미디어 영어', '세계 문화와 영어']],
-    ['사회', ['세계시민과 지리', '세계사', '사회와 문화', '현대사회와 윤리', '한국지리 탐구', '도시의 미래 탐구', '동아시아 역사 기행', '정치', '법과 사회', '경제', '윤리와 사상', '인문학과 윤리', '국제 관계의 이해', '여행지리', '역사로 탐구하는 현대 세계', '사회문제 탐구', '금융과 경제생활', '윤리문제 탐구', '기후변화와 지속가능한 세계']],
-    ['과학', ['물리학', '화학', '생명과학', '지구과학', '역학과 에너지', '전자기와 양자', '물질과 에너지', '화학 반응의 세계', '세포와 물질대사', '생물의 유전', '지구시스템과학', '행성우주과학', '과학의 역사와 문화', '기후변화와 환경생태', '융합과학 탐구', '화학 실험', '생명과학 실험']],
-    ['기술·가정, 정보', ['기술·가정', '로봇과 공학세계', '생활과학 탐구', '창의 공학 설계', '지식 재산 일반', '생애 설계와 자립', '정보', '인공지능 기초', '데이터 과학', '소프트웨어와 생활']],
-    ['제2외국어, 한문', ['제2외국어', '제2외국어 회화', '제2외국어 문화', '심화 제2외국어', '한문', '한문 고전 읽기', '언어생활과 한자']],
-    ['교양', ['인간과 철학', '논리와 사고', '인간과 심리', '교육의 이해', '교육학', '삶과 종교', '보건', '생태와 환경', '논술']],
-    ['예술', ['음악', '미술', '연극', '음악 연주와 창작', '음악 감상과 비평', '음악과 미디어', '음악 이론', '음악사', '시창·청음', '음악 전공 실기', '합창·합주', '음악 공연 실습', '음악과 문화', '미술 창작', '미술 감상과 비평', '미술과 매체', '연극 감상과 비평', '연극과 말', '연극과 몸', '연극과 삶', '연극제작 실습', '연기', '무대 미술과 기술', '문예 창작의 이해', '시 창작', '소설 창작', '극 창작', '문학 감상과 비평', '문학과 매체', '문장론']],
-    ['체육', ['체육1', '체육2']],
-  ];
-  const GW = { '일반 선택': 1, '진로 선택': 1.3, '융합 선택': 1.15 };   // 진로·융합 선택이 겹치면 조금 더 무게
-  let MINE = [], IDF = {}, VEC = new Map();
-  try { MINE = JSON.parse(localStorage.getItem('career-mine') || '[]'); } catch (e) {}
-  const saveMine = () => { try { localStorage.setItem('career-mine', JSON.stringify(MINE)); } catch (e) {} };
   const FIELDS = ['인문계열', '사회계열', '교육계열', '공학계열', '자연계열', '의약계열', '예체능계열'];
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const norm = t => String(t || '').toLowerCase().replace(/\s+/g, '');
-  let fromList = false, ALL = [], S = { kind: '대학교', q: '', field: '', subj: '', sort: 'rank' }, listScroll = 0;
+  let fromList = false, ALL = [], S = { kind: '대학교', q: '', field: '', sort: 'rank' }, listScroll = 0;
   try { Object.assign(S, JSON.parse(sessionStorage.getItem('career-state') || '{}')); } catch (e) {}
   const save = () => { try { sessionStorage.setItem('career-state', JSON.stringify(S)); } catch (e) {} };
 
@@ -178,72 +133,34 @@
     if (norm(m.summary + m.characteristics).includes(q)) return { ok: true, score: 1, lab: '학과 소개', hit: '' };
     return { ok: false };
   }
-  function subjGroup(m, s){ for (const g of m.subjects2022) if (g.subjects.includes(s)) return g.group || '선택 과목'; return ''; }
 
   function renderList(){
     const q = norm(S.q);
     document.querySelectorAll('#kind button').forEach(b => b.classList.toggle('on', b.dataset.k === S.kind));
     $('fields').innerHTML = ['', ...FIELDS].map(f => '<button data-f="' + f + '"' + (S.field === f ? ' class="on"' : '') + '>' + (f || '전체') + '</button>').join('');
-    $('q').value = S.q; $('sort').value = S.sort; $('subj').value = S.subj;
-    document.querySelectorAll('.quick button').forEach(b => b.classList.toggle('on', b.dataset.s === S.subj));
-    let rows = ALL.filter(m => m.type === S.kind && (!S.field || m.field === S.field) && (!S.subj || subjGroup(m, S.subj)))
+    $('q').value = S.q; $('sort').value = S.sort; $('qclr').hidden = !S.q;
+    let rows = ALL.filter(m => m.type === S.kind && (!S.field || m.field === S.field))
       .map(m => ({ m, r: match(m, q) })).filter(x => x.r.ok);
     if (S.sort === 'name') rows.sort((a, b) => a.m.name.localeCompare(b.m.name, 'ko'));
     else rows.sort((a, b) => (q ? b.r.score - a.r.score : 0) || a.m.rank - b.m.rank);
-    const filtered = S.q || S.field || S.subj;
-    $('count').textContent = (S.subj ? '‘' + S.subj + '’을(를) 추천하는 ' : '') + '학과 ' + rows.length + '개';
+    const filtered = S.q || S.field;
+    $('count').textContent = '학과 ' + rows.length + '개';
     $('reset').hidden = !filtered;
     $('list').innerHTML = rows.length ? rows.map(({ m, r }) => {
       let extra = '';
-      if (S.subj) extra = '<p class="hit">' + esc(subjGroup(m, S.subj)) + ': <mark>' + esc(S.subj) + '</mark></p>';
-      else if (r.lab && r.hit) extra = '<p class="hit">' + esc(r.lab) + ': ' + hl(r.hit, q) + '</p>';
+      if (r.lab && r.hit) extra = '<p class="hit">' + esc(r.lab) + ': ' + hl(r.hit, q) + '</p>';
       return '<a class="card" href="#m=' + m.seq + '"><span class="rk">' + m.rank + '</span><div><div class="tt"><b>' + hl(m.name, q) + '</b><span class="fld">' + esc(m.field) + '</span></div>' + extra + '<p>' + esc(m.summary) + '</p></div></a>';
     }).join('') : '<div class="empty">조건에 맞는 학과가 없어요.</div>';
     save();
   }
 
-  // 추천 점수 = 고른 과목 가운데 그 학과가 추천하는 몫(드문 과목일수록 크게) + 0.25 × 그 학과 추천 과목 가운데 겹친 몫(집중도). 같으면 인기순
-  function prepRec(){
-    const df = {}; ALL.forEach(m => new Set(m.subjects2022.flatMap(g => g.subjects)).forEach(x => df[x] = (df[x] || 0) + 1));
-    const N = ALL.length; for (const x in df) IDF[x] = Math.log((N + 1) / (df[x] + 1)) + .3;
-    ALL.forEach(m => { const v = {}; m.subjects2022.forEach(g => g.subjects.forEach(x => { v[x] = Math.max(v[x] || 0, (GW[g.group] || 1) * IDF[x]); }));
-      let n = 0; for (const x in v) n += v[x]; VEC.set(m.seq, { v, n: n || 1 }); });
-  }
-  function renderRec(){
-    MINE = MINE.filter(x => IDF[x]);
-    $('mine').innerHTML = MINE.length ? '고른 과목 ' + MINE.length + '개 ' + MINE.map(x => '<button data-x="' + esc(x) + '" aria-label="' + esc(x) + ' 빼기">' + esc(x) + '</button>').join('') : '아직 고른 과목이 없어요. 아래에서 교과를 눌러 골라 주세요.';
-    const known = new Set(AREAS.flatMap(a => a[1])), rest = Object.keys(IDF).filter(x => !known.has(x)).sort((a, b) => a.localeCompare(b, 'ko'));
-    const areas = AREAS.map(([n, l]) => [n, l.filter(x => IDF[x])]).concat(rest.length ? [['그 밖의 과목', rest]] : []);
-    const open = new Set([...document.querySelectorAll('#groups details[open]')].map(d => d.dataset.a));
-    $('groups').innerHTML = areas.map(([n, l]) => { const k = l.filter(x => MINE.includes(x)).length;
-      return '<details data-a="' + esc(n) + '"' + (open.has(n) ? ' open' : '') + '><summary>' + esc(n) + (k ? '<small>' + k + '개 고름</small>' : '') + '</summary><div class="chips">'
-        + l.map(x => '<button data-x="' + esc(x) + '"' + (MINE.includes(x) ? ' class="on"' : '') + '>' + esc(x) + '</button>').join('') + '</div></details>'; }).join('');
-    $('rclear').hidden = !MINE.length;
-    if (!MINE.length){ $('rcount').textContent = ''; $('rlist').innerHTML = ''; save(); return; }
-    let qn = 0; MINE.forEach(x => qn += IDF[x]);
-    const rows = ALL.filter(m => m.type === S.kind).map(m => { const V = VEC.get(m.seq), hit = MINE.filter(x => V.v[x]);
-      let rc = 0, pc = 0; hit.forEach(x => { rc += IDF[x]; pc += V.v[x]; }); return { m, hit, sc: Math.round((rc / qn + .25 * pc / V.n) * 1000) / 1000 }; })
-      .filter(r => r.hit.length).sort((a, b) => b.sc - a.sc || b.hit.length - a.hit.length || a.m.rank - b.m.rank).slice(0, 30);
-    const top = rows.length ? rows[0].sc : 1;
-    $('rcount').textContent = rows.length ? '잘 어울리는 ' + S.kind + ' 학과 ' + rows.length + '개' + (rows.length === 30 ? '(위에서부터 30개)' : '') : '고른 과목을 추천하는 학과가 없어요.';
-    $('rlist').innerHTML = rows.map((r, i) => '<a class="card" href="#m=' + r.m.seq + '"><span class="rk">' + (i + 1) + '</span><div><div class="tt"><b>' + esc(r.m.name) + '</b><span class="fld">' + esc(r.m.field) + '</span></div>'
-      + '<p class="hit">겹친 과목 ' + r.hit.length + '개: ' + r.hit.map(x => '<mark>' + esc(x) + '</mark>').join(', ') + '</p>'
-      + '<div class="meter" title="어울림"><i style="width:' + Math.max(8, Math.round(r.sc / top * 100)) + '%"></i></div></div></a>').join('');
-    save();
-  }
-  function renderMode(){
-    document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === (S.mode || 'find')));
-    const rec = S.mode === 'rec'; $('findBox').hidden = rec; $('recBox').hidden = !rec;
-    document.querySelectorAll('#kind button').forEach(b => b.classList.toggle('on', b.dataset.k === S.kind));
-    rec ? renderRec() : renderList();
-  }
 
   function renderDetail(m){
-    const pills = (arr, kind) => '<div class="pills">' + arr.map(x => '<button data-' + kind + '="' + esc(x) + '"' + (kind === 's' && MINE.includes(x) ? ' class="pick"' : kind === 's' && PHY.includes(x) ? ' class="phy"' : '') + '>' + esc(x) + '</button>').join('') + '</div>';
+    const pills = (arr, kind) => '<div class="pills">' + arr.map(x => '<button data-' + kind + '="' + esc(x) + '"' + '' + '>' + esc(x) + '</button>').join('') + '</div>';
     const sec = (title, body) => body ? '<div class="sec"><h3><i></i>' + title + '</h3>' + body + '</div>' : '';
     const p = t => t ? t.split(/\n+/).map(x => '<p>' + esc(x) + '</p>').join('') : '';
-    const s22 = m.subjects2022.length ? m.subjects2022.map(g => '<div class="grp">' + (g.group ? '<div class="gl">' + esc(g.group) + '</div>' : '') + pills(g.subjects, 's').replace(/<\/div>$/, (g.more ? '<span class="etc">등</span>' : '') + '</div>') + '</div>').join('')
-      + (m.subjects2022Source ? '<div class="src">원출처: ' + esc(m.subjects2022Source) + ' · 과목을 누르면 그 과목을 추천하는 학과를 모아 봐요</div>' : '') : '';
+    const s22 = m.subjects2022.length ? m.subjects2022.map(g => '<div class="grp">' + (g.group ? '<div class="gl">' + esc(g.group) + '</div>' : '') + '<div class="pills">' + g.subjects.map(x => '<span' + (PHY.includes(x) ? ' class="phy"' : '') + '>' + esc(x) + '</span>').join('') + (g.more ? '<span class="etc">등</span>' : '') + '</div>' + '</div>').join('')
+      + (m.subjects2022Source ? '<div class="src">원출처: ' + esc(m.subjects2022Source) + '</div>' : '') : '';
     $('detail').innerHTML = '<button class="back" id="dback">‹ 목록으로</button>'
       + '<div class="dhead"><h2>' + esc(m.name) + '</h2><div class="tags"><span>' + esc(m.type) + ' 인기 ' + m.rank + '위</span><span class="g">' + esc(m.field) + '</span></div></div>'
       + sec('학과 개요', p(m.summary)) + sec('학과 특성', p(m.characteristics)) + sec('흥미와 적성', p(m.interest))
@@ -261,38 +178,27 @@
     document.body.classList.toggle('is-list', !m);
     $('listView').hidden = !!m; $('detail').hidden = !m;
     if (m){ renderDetail(m); window.scrollTo(0, 0); }
-    else { fromList = false; renderMode(); requestAnimationFrame(() => window.scrollTo(0, listScroll)); }
+    else { fromList = false; renderList(); requestAnimationFrame(() => window.scrollTo(0, listScroll)); }
   }
 
-  $('kind').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.kind = b.dataset.k; renderMode(); };
-  $('mode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; renderMode(); };
-  const toggleMine = x => { MINE = MINE.includes(x) ? MINE.filter(y => y !== x) : MINE.concat(x); saveMine(); renderRec(); };
-  $('groups').onclick = e => { const b = e.target.closest('button[data-x]'); if (b) toggleMine(b.dataset.x); };
-  $('mine').onclick = e => { const b = e.target.closest('button[data-x]'); if (b) toggleMine(b.dataset.x); };
-  $('rclear').onclick = () => { MINE = []; saveMine(); renderRec(); };
-  $('rlist').onclick = e => { if (e.target.closest('a.card')) { listScroll = window.scrollY; fromList = true; } };
+  $('kind').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.kind = b.dataset.k; renderList(); };
   $('fields').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.field = b.dataset.f; renderList(); };
-  let tmr; $('q').oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { S.q = $('q').value.trim(); renderList(); }, 150); };
-  $('subj').onchange = () => { S.subj = $('subj').value; renderList(); };
+  let tmr; $('q').oninput = () => { $('qclr').hidden = !$('q').value; clearTimeout(tmr); tmr = setTimeout(() => { S.q = $('q').value.trim(); renderList(); }, 150); };
+  $('qclr').onclick = () => { clearTimeout(tmr); S.q = ''; renderList(); $('q').focus(); };
   $('sort').onchange = () => { S.sort = $('sort').value; renderList(); };
-  document.querySelector('.quick').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.subj = S.subj === b.dataset.s ? '' : b.dataset.s; renderList(); };
-  $('reset').onclick = () => { S.q = ''; S.field = ''; S.subj = ''; renderList(); };
+  $('reset').onclick = () => { S.q = ''; S.field = ''; renderList(); };
   $('list').onclick = e => { if (e.target.closest('a.card')) { listScroll = window.scrollY; fromList = true; } };
   $('detail').onclick = e => {
-    const s = e.target.closest('[data-s]'), j = e.target.closest('[data-j]');
-    if (s){ S.mode = 'find'; S.subj = s.dataset.s; S.q = ''; S.field = ''; listScroll = 0; location.hash = ''; }
-    else if (j){ S.mode = 'find'; S.q = j.dataset.j; S.subj = ''; S.field = ''; listScroll = 0; location.hash = ''; }
+    const j = e.target.closest('[data-j]');
+    if (j){ S.q = j.dataset.j; S.field = ''; listScroll = 0; location.hash = ''; }
   };
   addEventListener('hashchange', route);
 
   fetch('majors.json').then(r => r.json()).then(D => {
     ALL = D.majors; $('when').textContent = D.collected || '';
     $('nU').textContent = ALL.filter(m => m.type === '대학교').length; $('nJ').textContent = ALL.filter(m => m.type === '전문대학').length;
-    const cnt = {}; ALL.forEach(m => m.subjects2022.forEach(g => g.subjects.forEach(s => cnt[s] = (cnt[s] || 0) + 1)));
-    const names = Object.keys(cnt).sort((a, b) => a.localeCompare(b, 'ko'));
-    $('subj').innerHTML = '<option value="">고교 선택 과목으로 찾기: 전체</option>' + names.map(s => '<option value="' + esc(s) + '">' + esc(s) + ' (' + cnt[s] + ')</option>').join('');
-    if (S.subj && !cnt[S.subj]) S.subj = '';
-    prepRec(); route();
+    try { localStorage.removeItem('career-mine'); } catch (e) {}   // 예전 '내 과목으로 추천'에서 고른 과목 지움
+    route();
   }).catch(() => { $('list').innerHTML = '<div class="empty">학과 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요.</div>'; });
 })();
 </script>
