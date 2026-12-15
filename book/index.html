@@ -143,10 +143,7 @@
 
 <div class="sheet" id="menuS" hidden><div class="pane">
   <h2>메뉴 <button data-close aria-label="닫기">×</button></h2>
-  <p class="note">필기는 <b>이 기기의 이 브라우저</b>에 자동으로 저장돼요. 다른 기기로 옮기거나 백업하려면 '필기 내보내기'로 파일을 저장해 두세요. 브라우저의 방문 기록·사이트 데이터를 지우면 필기도 지워져요.</p>
-  <button class="mbtn" id="expB">⬇️ 필기 내보내기 (파일로 백업)</button>
-  <button class="mbtn" id="impB">⬆️ 필기 가져오기</button>
-  <input type="file" id="impF" accept="application/json,.json" hidden>
+  <p class="note">필기는 <b>이 기기의 이 브라우저</b>에만 저장되고, 파일로 내보낼 수 없어요. 브라우저의 방문 기록·사이트 데이터를 지우면 필기도 지워져요.</p>
   <button class="mbtn" id="zoomB">🔍 쪽 크기: 기본</button>
   <button class="mbtn danger" id="clrPageB">이 쪽의 필기 모두 지우기</button>
   <p class="note">· 패드: 애플 펜슬(펜)로 쓰면 손가락은 자동으로 넘기기가 돼요. 펜이 없으면 '손가락으로도 쓰기'를 켜세요.<br>· 필기 모드에서는 확대가 안 돼요. 확대하려면 '보기'로 바꾸세요.<br>· 이 교재는 수업용이라 내려받기와 인쇄를 막아 두었어요.</p>
@@ -373,17 +370,7 @@ $('zoomB').onclick = () => { const p = cur; zoom = zoom % 3 + 1; LS.set('jb-zoom
 $('clrPageB').onclick = () => { const list = INK[cur]; if (!list || !list.length) return toast('이 쪽에는 필기가 없어요');
   if (!confirm('이 쪽(' + cur + '/' + N + ')의 필기를 모두 지울까요? 되돌리기로 살릴 수 있어요.')) return;
   undo.push({ p: cur, add: [], del: list.slice() }); INK[cur] = []; render(cur); markDirty(cur); close(); };
-$('expB').onclick = () => { const data = { app: 'jet-book', book: bid, ver: 1, saved: new Date().toISOString(), ink: INK };
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-  a.download = '필기_' + BK.title + '_' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); toast('필기를 파일로 저장했어요'); };
-$('impB').onclick = () => $('impF').click();
-$('impF').onchange = async () => { const f = $('impF').files[0]; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (d.app !== 'jet-book' || d.book !== bid) throw 0;
-    if (!confirm('지금 이 기기의 필기를 파일의 필기로 바꿀까요?')) return;
-    for (const k in INK){ INK[k] = []; dirty.add(+k); } for (const k in d.ink){ INK[+k] = d.ink[k]; dirty.add(+k); }
-    undo.length = redo.length = 0; await flush(); PG.forEach((g, i) => g && g.cv && render(i)); close(); toast('필기를 가져왔어요'); }
-  catch (e) { toast('이 교재의 필기 파일이 아니에요', 2500); }
-  $('impF').value = ''; };
+// 필기를 파일로 내보내거나 가져오는 기능은 두지 않음(2026-12-15 선생님 결정: 교재와 필기가 기기 밖 파일로 나가지 않게)
 })();
 </script>
 <!--JET-DARK 화면 밝기 버튼(◐ 자동 / ☀ 밝게 / ☾ 어둡게)과 어두운 화면 색 바꾸기. jetphysics.kr 전체가 localStorage의 jet-theme 하나를 같이 씀.

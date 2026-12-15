@@ -21,7 +21,7 @@
 - 쪽마다 WebP 그림으로 바꿔 **수업 코드로 암호화**(AES-GCM, PBKDF2 20만 번)한 `book/<이름>/p001.bin …`와 `meta.json`(차례·쪽 수도 암호화). PDF 자체는 올리지 않음
 - 내려받기·인쇄 버튼 없음, 오른쪽 클릭·길게 눌러 저장·Ctrl+S/P·인쇄 막음(화면 캡처까지 막을 수는 없음)
 - 필기: 보기/필기 모드, 펜 3색·형광펜 2색·지우개(획 지우기)·되돌리기. 애플 펜슬(펜)이 감지되면 손가락은 넘기기. 쪽 비율 좌표로 저장해서 화면 크기가 달라도 같은 자리
-  - 이 기기의 브라우저 IndexedDB(`jet-book`)에 자동 저장(안 되면 localStorage). 메뉴에서 파일로 내보내기·가져오기
+  - 이 기기의 브라우저 IndexedDB(`jet-book`)에 자동 저장(안 되면 localStorage). **파일로 내보내기·가져오기는 없음**(2026-12-15 선생님 결정: 교재와 필기가 기기 밖 파일로 나가지 않게)
 - 수업 코드는 기기의 `pq-code`(기출문제·탐구 주제 탐색기와 같은 이름)를 같이 씀
 - 새 책 올리기(수업 코드는 저장소에 적지 않음):
   ```bash
@@ -74,3 +74,18 @@
 - 첫 화면·교재·학과정보·교사용 화면에 physimul의 `src/dark.html` 조각(`<!--JET-DARK-HEAD-->`, `<!--JET-DARK-->`)이 들어 있음. 밤하늘 띠 오른쪽 위 '◐ 자동 / ☀ 밝게 / ☾ 어둡게'. 고른 값은 `localStorage`의 `jet-theme`(physimul·탐구 주제 탐색기와 같이 씀)
 - 교재 뷰어는 띠가 없어 단추가 없고, 다른 화면에서 고른 밝기를 따름. 쪽 그림은 흰 종이 그대로
 - 조각을 고치면: physimul에서 `python3 src/dark_put.py src/dark.html <이 저장소의 index.html book/index.html career/index.html teacher/index.html>`
+
+## 세특 작업대 내려받기 (교사용 자료실 '세특 자료', 2026-12-15)
+
+- 비공개 저장소 `funnyastrophysics/transcript`의 `app/index.html`(세특 작업대)을 `app/subjects.json`(과목 목록)과 **한 파일로 묶어**(따로 열어도 과목 목록이 뜨게) 교사용 암호로 잠가 올림. 작업대에는 학생 정보가 없음(학생 이름·메모는 쓰는 사람 브라우저에만 저장)
+- '최신판' = transcript에서 `app/index.html`을 **가장 최근에 고친 가지**(작업 가지가 main에 합쳐지지 않고 쌓이므로). 2026-12-15 기준 `claude/kind-cray-jtsycy`(창체는 `claude/changche`, 세특 파일은 고치지 않음)
+- 새 판 올리기(이 세션에 transcript를 붙인 뒤):
+  ```bash
+  # 가지마다 app/index.html을 마지막으로 고친 때 보기 → 가장 최근 가지 고르기
+  for b in $(gh api "repos/funnyastrophysics/transcript/branches?per_page=100" --jq '.[].name'); do echo "$b $(gh api "repos/funnyastrophysics/transcript/commits?sha=$b&path=app/index.html&per_page=1" --jq '.[0].commit.committer.date')"; done
+  git -C /home/user/transcript fetch --depth=200 origin <가지> && git -C /home/user/transcript checkout -B seteuk-latest FETCH_HEAD
+  TEACHER_CODE=교사용암호 node tools/teacher-decrypt.js      # teacher-src/가 없을 때
+  python3 tools/seteuk-pack.py /home/user/transcript         # teacher-src/files/seteuk.html, 카드 설명·파일 이름(고친 날) 갱신
+  TEACHER_CODE=교사용암호 node tools/teacher-encrypt.js      # 예전 판 .bin은 저절로 지워짐
+  ```
+- `seteuk-pack.py`는 작업대의 `fetch("subjects.json")` 한 곳을 찾아 바꿈. 작업대가 바뀌어 그곳을 못 찾으면 멈추니 도구를 고칠 것
