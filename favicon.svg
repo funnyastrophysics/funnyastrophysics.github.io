@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>JT</title>
+  <defs>
+    <clipPath id="box"><rect width="512" height="512" rx="116"/></clipPath>
+    <radialGradient id="sky" cx="72%" cy="30%" r="95%">
+      <stop offset="0" stop-color="#22366b"/>
+      <stop offset=".45" stop-color="#0f1733"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="80" y1="130" x2="440" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b4d4ff"/>
+      <stop offset=".55" stop-color="#4d8dff"/>
+      <stop offset="1" stop-color="#2f6fdf"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="46" y1="0" x2="466" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9fc0ff" stop-opacity=".15"/>
+      <stop offset=".5" stop-color="#9fc0ff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#cfe0ff"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".25" stop-color="#cfe0ff"/>
+      <stop offset="1" stop-color="#4d8dff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".10"/>
+      <stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="front"><rect x="0" y="256" width="512" height="256"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#box)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <!-- 별 -->
+    <g fill="#fff">
+      <circle cx="92" cy="96" r="3" opacity=".85"/>
+      <circle cx="150" cy="58" r="1.8" opacity=".6"/>
+      <circle cx="58" cy="190" r="1.6" opacity=".5"/>
+      <circle cx="300" cy="70" r="2" opacity=".55"/>
+      <circle cx="470" cy="210" r="1.8" opacity=".5"/>
+      <circle cx="440" cy="430" r="2.4" opacity=".6"/>
+      <circle cx="90" cy="440" r="1.8" opacity=".45"/>
+      <circle cx="250" cy="462" r="1.5" opacity=".4"/>
+      <circle cx="470" cy="330" r="1.4" opacity=".4"/>
+      <!-- 반짝이는 별 -->
+      <path d="M440 52 C443 70 446 73 464 76 C446 79 443 82 440 100 C437 82 434 79 416 76 C434 73 437 70 440 52Z" opacity=".95"/>
+    </g>
+
+    <!-- 궤도 뒤쪽 -->
+    <g transform="rotate(-20 256 256)">
+      <ellipse cx="256" cy="256" rx="214" ry="68" fill="none" stroke="url(#ring)" stroke-width="7" opacity=".45"/>
+    </g>
+
+    <!-- 글자 JT -->
+    <g transform="translate(256 256) skewX(-10) translate(-256 -256)" fill="none" stroke="url(#ink)" stroke-width="54" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M212 152 V300 A58 58 0 0 1 96 300"/>
+      <path d="M290 152 H428 M359 152 V358"/>
+    </g>
+
+    <!-- 궤도 앞쪽 (글자 위로 지나감) -->
+    <g transform="rotate(-20 256 256)" clip-path="url(#front)">
+      <ellipse cx="256" cy="256" rx="214" ry="68" fill="none" stroke="#0d1430" stroke-width="19"/>
+      <ellipse cx="256" cy="256" rx="214" ry="68" fill="none" stroke="url(#ring)" stroke-width="7"/>
+      <!-- 행성 -->
+      <circle cx="441" cy="290" r="34" fill="url(#glow)"/>
+      <circle cx="441" cy="290" r="11" fill="#fff"/>
+    </g>
+
+    <rect width="512" height="512" fill="url(#shine)"/>
+  </g>
+</svg>

@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1020">
 <title>JET Physics</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   :root{ --bg:#f4f6f9; --panel:#fff; --ink:#1d2330; --sub:#5b6475; --line:#dfe3ea; --accent:#2f6fdf; --night:#0b1020; }
   *{box-sizing:border-box}
@@ -26,6 +29,20 @@
   .nums b{display:block;font-size:26px;color:#fff;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
   .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:48px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg))}
   @keyframes up{to{opacity:1;transform:none}}
+
+  /* ---------- 왼쪽 위 JT 아이콘 (5번 빠르게 누르면 교사용 화면) ---------- */
+  .logo{position:absolute;z-index:3;top:14px;left:16px;width:48px;height:48px;border-radius:22%;display:block;cursor:pointer;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;
+    box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 1px rgba(140,175,255,.18);opacity:0;animation:logoIn .8s .15s cubic-bezier(.2,.7,.2,1) forwards;transition:transform .12s}
+  .logo.tap{transform:scale(.9)}
+  @keyframes logoIn{from{opacity:0;translate:0 -8px;scale:.9}to{opacity:1;translate:0 0;scale:1}}
+  @media (max-width:759px){ .hero .in{padding-top:80px} }
+  @media (min-width:760px){ .logo{top:20px;left:24px;width:60px;height:60px} }
+  @media (min-width:1240px){ .logo{top:60px;left:40px;width:100px;height:100px} }
+  /* 후루룩: 화면이 아이콘 속으로 빨려 들어감 */
+  .slurp .hero .in,.slurp main{transition:transform .75s cubic-bezier(.55,0,.85,.35),opacity .6s .1s,filter .6s;transform:scale(.06) rotate(-25deg);opacity:0;filter:blur(3px)}
+  .slurp .logo{transition:transform .9s cubic-bezier(.5,0,.3,1.4);transform:scale(1.25) rotate(360deg);z-index:61}
+  #warp{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
 
   /* ---------- 카드 ---------- */
   main{max-width:960px;margin:-36px auto 0;padding:0 16px 40px;position:relative;z-index:1}
@@ -63,12 +80,13 @@
   footer{color:var(--sub);font-size:12px;text-align:center;margin-top:30px;line-height:1.7}
 
   @media (min-width:760px){ .hero .in{padding:92px 24px 112px} }
-  @media (prefers-reduced-motion:reduce){ .hero .fade,.item,.books{animation:none;opacity:1;transform:none} }
+  @media (prefers-reduced-motion:reduce){ .hero .fade,.item,.books,.logo{animation:none;opacity:1;transform:none} }
 </style>
 </head>
 <body>
 <header class="hero">
   <canvas id="sky" aria-hidden="true"></canvas>
+  <img class="logo" id="logo" src="/jt-physics.svg" alt="JT physics" draggable="false">
   <div class="in">
     <span class="eyebrow fade d1">이정태 선생님의 물리 수업 자료실</span>
     <h1 class="fade d2"><span class="jet">JET</span> Physics</h1>
@@ -174,6 +192,53 @@
   if (!still) document.querySelectorAll('.nums b').forEach(b => { const n = +b.dataset.n, t0 = performance.now() + 450;
     (function f(now){ let k = Math.min(1, Math.max(0, (now - t0) / 1200)); k = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(n * k).toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(f); })(t0); });
   if (still) frame(8000); else requestAnimationFrame(frame);
+})();
+</script>
+<script>
+// 숨은 기능: JT 아이콘을 5번 빠르게 누르면 교사용 화면으로 '후루룩'
+(function(){
+  const logo = document.getElementById('logo'), NEED = 5, WITHIN = 2000;
+  let taps = [], going = false;
+  logo.addEventListener('contextmenu', e => e.preventDefault());
+  logo.addEventListener('click', () => {
+    if (going) return;
+    logo.classList.add('tap'); setTimeout(() => logo.classList.remove('tap'), 110);
+    const now = performance.now(); taps = taps.filter(t => now - t < WITHIN); taps.push(now);
+    if (taps.length >= NEED){ going = true; slurp(); }
+  });
+  function slurp(){
+    try { sessionStorage.setItem('jt-warp', '1'); } catch (e) {}
+    const r = logo.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches){ location.href = '/teacher/'; return; }
+    // 빨려 들어갈 기준점을 아이콘 가운데로
+    document.querySelectorAll('.hero .in, main').forEach(el => { const b = el.getBoundingClientRect(); el.style.transformOrigin = (cx - b.left) + 'px ' + (cy - b.top) + 'px'; });
+    document.body.classList.add('slurp');
+    const cv = document.createElement('canvas'); cv.id = 'warp'; document.body.appendChild(cv);
+    const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, c = cv.getContext('2d');
+    cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
+    const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+    const ps = []; for (let i = 0; i < 260; i++) ps.push({ a: Math.random() * 6.283, r: far * (.35 + Math.random() * .75), w: .8 + Math.random() * 1.6, z: Math.random() });
+    const t0 = performance.now();
+    (function f(now){
+      const t = (now - t0) / 1000;
+      c.clearRect(0, 0, W, H);
+      c.fillStyle = 'rgba(11,16,32,' + Math.min(1, t * 1.6).toFixed(3) + ')'; c.fillRect(0, 0, W, H);
+      for (const p of ps){
+        const r0 = p.r, k = Math.min(1, t * t * 1.9 * (0.7 + p.z * .6)), r = r0 * (1 - k), a = p.a + k * 2.4;
+        if (r < 2) continue;
+        const r1 = r0 * (1 - Math.max(0, k - .07)), a1 = p.a + Math.max(0, k - .07) * 2.4;
+        c.strokeStyle = 'rgba(' + (p.z > .5 ? '170,205,255' : '230,238,255') + ',' + (.35 + .6 * k).toFixed(3) + ')'; c.lineWidth = p.w;
+        c.beginPath(); c.moveTo(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.stroke();
+      }
+      if (t > .8){ const u = Math.min(1, (t - .8) / .35), R = far * 1.2 * u, g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, R));
+        g.addColorStop(0, 'rgba(235,243,255,' + u.toFixed(3) + ')'); g.addColorStop(.6, 'rgba(120,170,255,' + (u * .9).toFixed(3) + ')'); g.addColorStop(1, 'rgba(47,111,223,' + (u * u).toFixed(3) + ')');
+        c.fillStyle = g; c.fillRect(0, 0, W, H); }
+      if (t < 1.15) requestAnimationFrame(f); else location.href = '/teacher/';
+    })(t0);
+  }
+  // 교사용 화면에서 '뒤로'를 누르면 원래 모습으로
+  addEventListener('pageshow', e => { if (!e.persisted) return; going = false; taps = []; document.body.classList.remove('slurp');
+    document.querySelectorAll('.hero .in, main').forEach(el => el.style.transformOrigin = ''); const w = document.getElementById('warp'); if (w) w.remove(); });
 })();
 </script>
 </body>

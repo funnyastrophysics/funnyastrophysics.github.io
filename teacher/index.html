@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1020">
+<title>교사용 자료실 · JET Physics</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root{ --bg:#f4f6f9; --panel:#fff; --ink:#1d2330; --sub:#5b6475; --line:#dfe3ea; --accent:#2f6fdf; }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;word-break:keep-all}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#9fc0ff;background:rgba(120,160,255,.12);border:1px solid rgba(140,175,255,.25);border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .item{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;text-decoration:none;color:var(--ink);
+    box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.12);transition:transform .25s,box-shadow .25s,border-color .25s}
+  @media (hover:hover){ a.item:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(16,24,40,.05),0 18px 36px -14px rgba(47,111,223,.35);border-color:#c5d5f5} }
+  a.item:active{transform:scale(.985)}
+  .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px;background:linear-gradient(135deg,#e6efff,#cddfff);color:#2f6fdf}
+  .ico svg{width:26px;height:26px}
+  .item h2{margin:0 0 6px;font-size:19px;letter-spacing:-.3px}
+  .item h2 .arr{display:inline-block;margin-left:4px;color:var(--accent);transition:transform .25s}
+  @media (hover:hover){ a.item:hover h2 .arr{transform:translateX(4px)} }
+  .item p{margin:0;color:var(--sub);font-size:14px;line-height:1.55}
+  .soon{background:rgba(255,255,255,.6);border-style:dashed}
+  .soon .ico{filter:grayscale(.6);opacity:.7}
+  .soon .tag{align-self:flex-start;font-size:12px;color:var(--sub);background:#eceef2;border-radius:6px;padding:3px 8px;margin-top:12px}
+  .note{margin:18px 2px 0;font-size:13px;color:var(--sub);line-height:1.6}
+  footer{color:var(--sub);font-size:12px;text-align:center;margin-top:30px;line-height:1.7}
+  /* 첫 화면에서 '후루룩' 넘어왔을 때: 빛이 걷히며 나타남 */
+  #arrive{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(circle at 8% 6%,#ebf3ff 0%,#78aaff 45%,#2f6fdf 100%);animation:arrive .7s ease-out forwards}
+  @keyframes arrive{to{opacity:0;visibility:hidden}}
+  .warped .wrap{animation:pop .7s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes pop{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){ #arrive{display:none} .warped .wrap{animation:none} }
+</style>
+<script>
+  try { if (sessionStorage.getItem('jt-warp')) { sessionStorage.removeItem('jt-warp'); document.documentElement.classList.add('warped'); } } catch (e) {}
+</script>
+</head>
+<body>
+<script>if (document.documentElement.classList.contains('warped')) document.body.insertAdjacentHTML('afterbegin', '<div id="arrive"></div>');</script>
+<div class="wrap">
+  <a href="/">← 학생 화면으로</a>
+  <h1>교사용 자료실<span class="badge">TEACHER</span></h1>
+  <p class="hint">세특 자료, 진학 자료처럼 수업 준비에 쓰는 것들을 모아 두는 곳이에요.</p>
+
+  <div class="grid">
+    <a class="item" href="/physimul/admission/">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/></svg></div>
+      <h2>2028 대입 정리<span class="arr">→</span></h2>
+      <p>대학별·전형별로 바뀌는 점, 용어 정리. 연수 자료 쪽수를 함께 적어 두었어요</p>
+    </a>
+    <div class="item soon">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 15.5h5M10 19h3"/></svg></div>
+      <h2>세특 자료</h2>
+      <p>과목별 세부능력 및 특기사항 예시와 작성 도움 자료</p>
+      <span class="tag">준비 중</span>
+    </div>
+    <div class="item soon">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+      <h2>수업·평가 자료</h2>
+      <p>수업 원고, 출제용 변형 문제 같은 선생님용 자료</p>
+      <span class="tag">준비 중</span>
+    </div>
+  </div>
+  <footer>© 2026 이정태. All Rights Reserved.</footer>
+</div>
+<!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
+<style>
+body{word-break:keep-all}
+.jt{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% 0%,#1d3270 0%,#11204a 50%,#0b1020 100%);color:#fff}
+.jt::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-220px;background:radial-gradient(circle,rgba(120,170,255,.28),rgba(120,170,255,0) 70%);animation:jtGlow 14s ease-in-out infinite alternate;pointer-events:none}
+.jt::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg,#f4f6f9));pointer-events:none}
+.jt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jt-in{position:relative;max-width:1000px;margin:0 auto;padding:12px 16px 30px}
+.jt .jt-back{display:inline-flex!important;align-items:center;gap:4px;color:#cfe0ff!important;text-decoration:none;font-size:13px!important;font-weight:700;padding:6px 12px!important;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);transition:background .2s}
+.jt .jt-back:hover{background:rgba(120,160,255,.26)}
+.jt h1{color:#fff;font-size:clamp(21px,5.2vw,28px);margin:14px 0 6px;letter-spacing:-.5px;font-weight:800;line-height:1.25}
+.jt h1,.jt .jt-hint{animation:jtUp .6s cubic-bezier(.2,.7,.2,1) both}
+.jt .jt-hint{color:#c8d3ea!important;margin:0!important;font-size:14px;line-height:1.6;max-width:62em;animation-delay:.08s}
+.jt .jt-hint b,.jt .jt-hint strong{color:#fff}
+.jt .jt-hint a{color:#9fc0ff}
+@keyframes jtUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jtGlow{to{transform:translate(-160px,60px)}}
+@media (prefers-reduced-motion:reduce){ .jt::before,.jt h1,.jt .jt-hint{animation:none} }
+</style>
+<script>
+(function(){
+  if (document.querySelector('.jt, .hero')) return;
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var src = w.querySelector(':scope > header') || w, h1 = src.querySelector(':scope > h1'); if (!h1) return;
+  var back = null, el = h1.previousElementSibling; while (el){ if (el.tagName === 'A'){ back = el; break; } el = el.previousElementSibling; }
+  var hint = h1.nextElementSibling; if (!(hint && hint.tagName === 'P')) hint = null;
+  var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
+  var inn = hd.lastChild;
+  if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
+  if (src !== w && !src.children.length) src.remove();
+  document.body.insertBefore(hd, document.body.firstChild);
+  // 별: 한 번만 그림(시뮬레이션 계산을 방해하지 않게)
+  var cv = hd.firstChild, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){ var r = hd.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+    cv.width = r.width * d; cv.height = r.height * d; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); seed = 7;
+    for (var i = 0, n = Math.round(r.width * r.height / 1500); i < n; i++){ var x = rnd() * r.width, y = rnd() * r.height, z = rnd();
+      c.fillStyle = 'rgba(220,232,255,' + (.25 + z * .6).toFixed(2) + ')'; var s = z > .9 ? 1.8 : 1.1; c.fillRect(x, y, s, s); } }
+  draw(); window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(hd);
+})();
+</script>
+<!--/JET-THEME-->
+
+</body>
+</html>

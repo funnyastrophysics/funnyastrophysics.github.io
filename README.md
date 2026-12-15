@@ -8,6 +8,7 @@
 | `/physimul/` | 시뮬레이션·측정 도구·기출문제 | funnyastrophysics/physimul |
 | `/explorer/` | 탐구 주제 탐색기 | funnyastrophysics/explorer |
 | `/book/?b=physics` | 교재 웹 뷰어(물리학). 나머지 세 권은 '준비 중' | 여기 `book/` (원고는 physimul `book` 브랜치) |
+| `/teacher/` | 교사용 자료실(숨은 화면). 첫 화면에는 링크 없음 | 여기 `teacher/` |
 
 - 이 저장소에 도메인(`jetphysics.kr`)을 연결하면, 같은 계정의 다른 사이트(physimul, explorer)도 `jetphysics.kr/저장소이름/`으로 열리고 옛 `funnyastrophysics.github.io/...` 주소는 새 주소로 저절로 넘어갑니다.
 - 링크는 `/physimul/`처럼 `/`로 시작하는 주소로 씁니다(도메인이 바뀌어도 그대로 동작).
@@ -29,3 +30,12 @@
   ```
   info.json: `{"title":"역학과 에너지","w":1600,"h":2263,"offset":책1쪽의PDF쪽-1,"toc":[["이름", PDF쪽번호], …]}`. 그다음 `BOOKS`에서 `ready: true`
 - 표지 그림: `book/covers/<이름>.webp`(가로 480px)
+
+## 사이트 아이콘과 교사용 자료실 (2026-12-15)
+
+- 아이콘 원본은 `favicon.svg`(JT만, 브라우저 탭용)와 `jt-physics.svg`(JT + physics, 첫 화면 왼쪽 위·홈 화면용). 둘 다 글자를 선으로 바꿔 두어 기기마다 모양이 같음
+  - `favicon.ico`(16·32·48)와 `apple-touch-icon.png`(180, 모서리 없는 네모. 아이폰이 알아서 둥글게 깎음)는 위 SVG를 그림으로 바꾼 것
+  - 도메인 맨 위(`/favicon.ico`, `/apple-touch-icon.png`)에 있어서, 아이콘을 따로 정하지 않은 `/physimul/`·`/explorer/` 화면도 같은 아이콘을 씀
+- **숨은 기능:** 첫 화면 왼쪽 위 JT 아이콘을 2초 안에 5번 누르면 화면이 아이콘 속으로 '후루룩' 빨려 들어가고 `/teacher/`로 넘어감(`index.html` 맨 아래 스크립트). 넘어간 화면은 빛이 걷히며 나타남(`sessionStorage`의 `jt-warp`)
+- `teacher/index.html`: '뒤로 링크 → h1 → p.hint' 순서라 physimul의 공통 테마 조각(`src/theme.html`)을 그대로 붙여 넣음. 조각을 고치면 여기도 다시 붙여 넣기
+- **주의:** 숨은 화면일 뿐 잠금이 아님(공개 저장소라 누구나 주소를 알 수 있음). 학생 이름이 든 세특 같은 개인 정보는 올리지 않음. 선생님만 볼 자료는 수업 코드와 다른 '교사용 암호'로 암호화해서 올리기(학생도 수업 코드를 앎)
