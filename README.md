@@ -68,3 +68,9 @@
   bash tools/career/fetch.sh /tmp/career        # 목록·학과별 상세(작업 폴더는 올리지 않음: 상담 글 등 다른 내용도 있음)
   python3 tools/career/extract.py /tmp/career   # → career/majors.json
   ```
+
+## 화면 밝기 (다크 모드, 2026-12-15)
+
+- 첫 화면·교재·학과정보·교사용 화면에 physimul의 `src/dark.html` 조각(`<!--JET-DARK-HEAD-->`, `<!--JET-DARK-->`)이 들어 있음. 밤하늘 띠 오른쪽 위 '◐ 자동 / ☀ 밝게 / ☾ 어둡게'. 고른 값은 `localStorage`의 `jet-theme`(physimul·탐구 주제 탐색기와 같이 씀)
+- 교재 뷰어는 띠가 없어 단추가 없고, 다른 화면에서 고른 밝기를 따름. 쪽 그림은 흰 종이 그대로
+- 조각을 고치면: physimul에서 `python3 src/dark_put.py src/dark.html <이 저장소의 index.html book/index.html career/index.html teacher/index.html>`
