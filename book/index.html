@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d2330">
+<title>교재 뷰어 · JET Physics</title>
+<style>
+  :root{ --bg:#e9ecf1; --bar:#1d2330; --ink:#1d2330; --sub:#5b6475; --line:#d9dde4; --accent:#2f6fdf; --pw:min(calc(100vw - 16px), 900px); }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  button{font:inherit;color:inherit;cursor:pointer}
+  [hidden]{display:none!important}
+
+  /* 잠금 화면 */
+  #lock{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(120% 90% at 70% 20%,#1b2a55,#0b1020);color:#fff}
+  #lock .box{width:min(360px,100%);text-align:center}
+  #lock img{width:150px;border-radius:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);margin-bottom:18px}
+  #lock h1{font-size:22px;margin:0 0 6px}
+  #lock p{color:#c8d3ea;font-size:14px;margin:0 0 16px;line-height:1.6}
+  #lock form{display:flex;gap:8px}
+  #lock input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid #3a4870;background:#121a35;color:#fff;-webkit-user-select:text;user-select:text}
+  #lock form button{padding:0 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700}
+  #lockerr{min-height:20px;margin-top:10px;font-size:14px;color:#ffb4b4}
+  #lockerr a{color:#9fc0ff}
+  #lock .back{display:inline-block;margin-top:18px;color:#9fb0d6;font-size:13px}
+
+  /* 위 막대 */
+  #bar{position:sticky;top:0;z-index:10;background:var(--bar);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);padding-top:env(safe-area-inset-top)}
+  .row1{display:flex;align-items:center;gap:6px;padding:6px 8px;max-width:1100px;margin:0 auto}
+  .row1 a.home{color:#fff;text-decoration:none;font-size:20px;padding:4px 8px;line-height:1}
+  .row1 .ttl{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row1 .sp{flex:1}
+  #pgBtn{background:#2c3446;border:0;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+  .seg{display:flex;background:#2c3446;border-radius:9px;padding:2px}
+  .seg button{border:0;background:none;padding:6px 10px;border-radius:7px;font-size:13px;font-weight:700;color:#aeb6c8;white-space:nowrap}
+  .seg button.on{background:#fff;color:var(--bar)}
+  .ib{background:none;border:0;padding:6px 8px;border-radius:8px;font-size:17px;line-height:1}
+  .ib:active{background:#2c3446}
+  .row2{display:flex;align-items:center;gap:4px;padding:4px 8px 8px;max-width:1100px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+  .row2::-webkit-scrollbar{display:none}
+  .tool{flex:none;width:38px;height:38px;border-radius:10px;border:2px solid transparent;background:#2c3446;display:grid;place-items:center;padding:0}
+  .tool.on{border-color:#fff;background:#3a4560}
+  .tool i{display:block;width:16px;height:16px;border-radius:50%}
+  .tool i.hl{width:22px;height:10px;border-radius:3px}
+  .tool svg{width:20px;height:20px}
+  .gap{flex:none;width:8px}
+  .chk{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;color:#c8cfdd;margin-left:6px;white-space:nowrap}
+  .saved{flex:none;font-size:12px;color:#8fd3a8;margin-left:auto;padding-left:8px;white-space:nowrap}
+
+  /* 쪽 */
+  #pages{padding:10px 0 60px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .pg{position:relative;width:var(--pw);aspect-ratio:var(--ar);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 20px -10px rgba(0,0,0,.25);overflow:hidden}
+  .pg img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+  .pg canvas{position:absolute;inset:0;width:100%;height:100%}
+  .pg .ld{position:absolute;inset:0;display:grid;place-items:center;color:#b5bcc8;font-size:13px}
+  body.ink .pg canvas{touch-action:none;cursor:crosshair}
+  body:not(.ink) .pg canvas{touch-action:pan-x pan-y pinch-zoom}
+
+  /* 차례·메뉴 */
+  .sheet{position:fixed;inset:0;z-index:20;background:rgba(10,14,24,.45);display:flex;justify-content:flex-end}
+  .sheet .pane{width:min(380px,92vw);height:100%;background:#fff;overflow:auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom));box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+  .pane h2{font-size:17px;margin:4px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+  .pane h2 button{border:0;background:none;font-size:22px;line-height:1;padding:2px 6px}
+  .toc a{display:flex;justify-content:space-between;gap:10px;padding:9px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+  .toc a:active,.toc a:hover{background:#f1f4f9}
+  .toc a.l0{font-weight:800;margin-top:6px;color:var(--accent)}
+  .toc a.l1{font-weight:700;padding-left:14px}
+  .toc a.l2{padding-left:26px;color:#3a4252}
+  .toc a span{color:var(--sub);font-variant-numeric:tabular-nums}
+  .jump{display:flex;gap:6px;margin:0 4px 12px}
+  .jump input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;-webkit-user-select:text;user-select:text}
+  .jump button,.mbtn{border:1px solid var(--line);background:#f6f8fb;border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px}
+  .mbtn{display:block;width:100%;text-align:left;margin:0 0 8px}
+  .mbtn.danger{color:#c0392b}
+  .note{font-size:13px;color:var(--sub);line-height:1.6;margin:4px 4px 14px}
+  #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2330;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
+  #toast.on{opacity:.95}
+  @media print{ body *{display:none!important} body::after{content:"이 교재는 인쇄할 수 없습니다.";display:block;padding:40px;font-size:18px} }
+</style>
+</head>
+<body>
+<div id="lock" hidden>
+  <div class="box">
+    <img id="lockCover" alt="">
+    <h1 id="lockTitle">교재</h1>
+    <p>수업용 교재예요. 수업 코드를 넣으면 열려요.<br>이 기기에서 한 번 넣으면 다음부터는 바로 열려요.</p>
+    <form id="lockf"><input id="lockcode" type="password" autocomplete="off" placeholder="수업 코드" aria-label="수업 코드"><button>열기</button></form>
+    <div id="lockerr"></div>
+    <a class="back" href="/">← 처음 화면으로</a>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header id="bar">
+    <div class="row1">
+      <a class="home" href="/" aria-label="처음 화면">←</a>
+      <div class="ttl" id="ttl"></div>
+      <div class="sp"></div>
+      <button id="pgBtn" aria-label="차례와 쪽 이동">-</button>
+      <div class="seg" role="group" aria-label="모드"><button id="mView" class="on">보기</button><button id="mInk">✏️ 필기</button></div>
+      <button class="ib" id="menuBtn" aria-label="메뉴">⋯</button>
+    </div>
+    <div class="row2" id="tools" hidden>
+      <button class="tool on" data-t="pen" data-c="#1d2330" aria-label="검정 펜"><i style="background:#1d2330"></i></button>
+      <button class="tool" data-t="pen" data-c="#d63a2f" aria-label="빨강 펜"><i style="background:#d63a2f"></i></button>
+      <button class="tool" data-t="pen" data-c="#2f6fdf" aria-label="파랑 펜"><i style="background:#2f6fdf"></i></button>
+      <button class="tool" data-t="hl" data-c="#ffd400" aria-label="노랑 형광펜"><i class="hl" style="background:#ffd400"></i></button>
+      <button class="tool" data-t="hl" data-c="#7be08f" aria-label="초록 형광펜"><i class="hl" style="background:#7be08f"></i></button>
+      <button class="tool" data-t="er" aria-label="지우개"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16l9-9 6 6-7 7H8z"/><path d="M9.5 10.5l6 6"/><path d="M12 20h8"/></svg></button>
+      <div class="gap"></div>
+      <button class="tool" id="undoB" aria-label="되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12h-2" transform="translate(0 -6)"/></svg></button>
+      <button class="tool" id="redoB" aria-label="다시 하기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12h-2" transform="translate(0 -6)"/></svg></button>
+      <label class="chk"><input type="checkbox" id="fingerC"> 손가락으로도 쓰기</label>
+      <span class="saved" id="saved"></span>
+    </div>
+  </header>
+  <main id="pages"></main>
+</div>
+
+<div class="sheet" id="tocS" hidden><div class="pane">
+  <h2>차례 <button data-close aria-label="닫기">×</button></h2>
+  <form class="jump" id="jumpF"><input id="jumpI" type="number" inputmode="numeric" placeholder="책 쪽 번호" aria-label="책 쪽 번호"><button>이동</button></form>
+  <div class="toc" id="toc"></div>
+</div></div>
+
+<div class="sheet" id="menuS" hidden><div class="pane">
+  <h2>메뉴 <button data-close aria-label="닫기">×</button></h2>
+  <p class="note">필기는 <b>이 기기의 이 브라우저</b>에 자동으로 저장돼요. 다른 기기로 옮기거나 백업하려면 '필기 내보내기'로 파일을 저장해 두세요. 브라우저의 방문 기록·사이트 데이터를 지우면 필기도 지워져요.</p>
+  <button class="mbtn" id="expB">⬇️ 필기 내보내기 (파일로 백업)</button>
+  <button class="mbtn" id="impB">⬆️ 필기 가져오기</button>
+  <input type="file" id="impF" accept="application/json,.json" hidden>
+  <button class="mbtn" id="zoomB">🔍 쪽 크기: 기본</button>
+  <button class="mbtn danger" id="clrPageB">이 쪽의 필기 모두 지우기</button>
+  <p class="note">· 패드: 애플 펜슬(펜)로 쓰면 손가락은 자동으로 넘기기가 돼요. 펜이 없으면 '손가락으로도 쓰기'를 켜세요.<br>· 필기 모드에서는 확대가 안 돼요. 확대하려면 '보기'로 바꾸세요.<br>· 이 교재는 수업용이라 내려받기와 인쇄를 막아 두었어요.</p>
+</div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const BOOKS = {
+  physics:   { title: '물리학', ready: true },
+  mechanics: { title: '역학과 에너지' },
+  emq:       { title: '전자기와 양자' },
+  advanced:  { title: '고급 물리학' },
+};
+const $ = id => document.getElementById(id);
+const bid = (new URLSearchParams(location.search).get('b') || 'physics').replace(/[^a-z]/g, '');
+const BK = BOOKS[bid];
+const toast = (m, ms) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 1800); };
+const LS = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} } };
+
+// 다운로드·인쇄 막기 (완벽하지는 않지만 보통의 저장 방법은 막음)
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && /^[sp]$/i.test(e.key)) { e.preventDefault(); toast('이 교재는 저장·인쇄할 수 없어요'); } });
+document.addEventListener('dragstart', e => e.preventDefault());
+
+// ---------- 잠금 ----------
+const lockMsg = h => { $('lockerr').innerHTML = h; };
+$('lockCover').src = 'covers/' + bid + '.webp';
+if (!BK){ $('lock').hidden = false; $('lockTitle').textContent = '없는 교재예요'; $('lockf').hidden = true; return; }
+$('lockTitle').textContent = BK.title;
+document.title = BK.title + ' · 교재 뷰어';
+if (!BK.ready){ $('lock').hidden = false; $('lockf').hidden = true; lockMsg('<span style="color:#c8d3ea">준비 중이에요. 조금만 기다려 주세요!</span>'); return; }
+const secure = !!(window.crypto && crypto.subtle);
+let META = null, KEY = null, INFO = null;
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(buf){ buf = buf instanceof Uint8Array ? buf : new Uint8Array(buf); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12) }, KEY, buf.subarray(12)); }
+async function tryCode(code){
+  if (!META) META = await (await fetch(bid + '/meta.json', { cache: 'no-cache' })).json();
+  const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  KEY = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(META.salt), iterations: META.iter, hash: 'SHA-256' }, k0, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  INFO = JSON.parse(new TextDecoder().decode(await decrypt(b64(META.info))));
+}
+function insecureMsg(){
+  if (location.protocol === 'http:'){ const hs = 'https://' + location.host + location.pathname + location.search; lockMsg('보안 연결(https)이 아니라서 열 수 없어요. <a href="' + hs + '">https 주소로 열기</a>'); }
+  else lockMsg('이 브라우저에서는 열 수 없어요. 크롬이나 사파리에서 열어 주세요.');
+}
+function ask(){
+  $('lock').hidden = false; if (!secure) insecureMsg();
+  $('lockf').onsubmit = async e => { e.preventDefault(); const c = $('lockcode').value.trim(); if (!c) return; if (!secure) return insecureMsg();
+    lockMsg('<span style="color:#c8d3ea">여는 중…</span>');
+    try { await tryCode(c); LS.set('pq-code', c); start(); } catch (err) { lockMsg('수업 코드가 맞지 않습니다.'); } };
+}
+const saved = LS.get('pq-code');
+if (saved && secure) tryCode(saved).then(start, ask); else ask();
+
+// ---------- 필기 저장소 (IndexedDB, 안 되면 localStorage) ----------
+const DBN = 'jet-book', ST = 'ink';
+let dbP = null;
+function db(){ if (!dbP) dbP = new Promise((res, rej) => { const r = indexedDB.open(DBN, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return dbP; }
+async function idbGetAll(){ const d = await db(); return new Promise((res, rej) => { const out = {}, tx = d.transaction(ST, 'readonly'), cur = tx.objectStore(ST).openCursor();
+  cur.onsuccess = () => { const c = cur.result; if (c){ out[c.key] = c.value; c.continue(); } else res(out); }; cur.onerror = () => rej(cur.error); }); }
+async function idbPut(k, v){ const d = await db(); return new Promise((res, rej) => { const tx = d.transaction(ST, 'readwrite'); v && v.length ? tx.objectStore(ST).put(v, k) : tx.objectStore(ST).delete(k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+const INK = {};   // 쪽 번호 → 획 [{t:'pen'|'hl', c, w, p:[x,y,x,y,…]}]  (좌표는 쪽 너비·높이에 대한 비율)
+let useLS = false;
+async function loadInk(){
+  try { const all = await idbGetAll(); for (const k in all) if (k.indexOf(bid + '/') === 0) INK[+k.split('/')[1]] = all[k]; }
+  catch (e) { useLS = true; try { const o = JSON.parse(LS.get('jb-ink-' + bid) || '{}'); for (const k in o) INK[+k] = o[k]; } catch (e2) {} }
+}
+const dirty = new Set(); let saveT = null;
+function markDirty(p){ dirty.add(p); $('saved').textContent = '저장 중…'; clearTimeout(saveT); saveT = setTimeout(flush, 400); }
+async function flush(){
+  const ps = [...dirty]; dirty.clear();
+  try { if (useLS) LS.set('jb-ink-' + bid, JSON.stringify(INK)); else for (const p of ps) await idbPut(bid + '/' + p, INK[p] || []);
+    $('saved').textContent = '✓ 자동 저장됨'; }
+  catch (e) { $('saved').textContent = '저장 실패'; toast('필기를 저장하지 못했어요. 저장 공간을 확인해 주세요.', 3000); }
+}
+window.addEventListener('pagehide', () => { if (dirty.size) flush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && dirty.size) flush(); });
+
+// ---------- 화면 ----------
+let N = 0, PG = [], cur = 1, mode = 'view', tool = { t: 'pen', c: '#1d2330' }, penSeen = false, zoom = 1;
+const undo = [], redo = [];
+async function start(){
+  $('lock').hidden = true; $('app').hidden = false;
+  N = INFO.n; $('ttl').textContent = BK.title;
+  document.documentElement.style.setProperty('--ar', INFO.w + ' / ' + INFO.h);
+  zoom = +(LS.get('jb-zoom') || 1); applyZoom();
+  await loadInk();
+  const host = $('pages');
+  for (let i = 1; i <= N; i++){
+    const d = document.createElement('div'); d.className = 'pg'; d.dataset.p = i;
+    d.innerHTML = '<div class="ld">' + i + ' / ' + N + '</div>';
+    host.appendChild(d); PG[i] = { el: d, img: null, cv: null, url: null, loading: false };
+  }
+  buildToc();
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(+e.target.dataset.p); }), { rootMargin: '120% 0px' });
+  PG.forEach(g => g && io.observe(g.el));
+  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', () => { PG.forEach(g => g && g.cv && sizeCanvas(+g.el.dataset.p)); });
+  const last = +(LS.get('jb-last-' + bid) || 1);
+  if (last > 1) setTimeout(() => go(last, true), 50); else onScroll();
+}
+function pageAtCenter(){ const y = innerHeight * 0.4; let best = 1, bd = 1e9;
+  for (let i = Math.max(1, cur - 4); i <= Math.min(N, cur + 4); i++){ const r = PG[i].el.getBoundingClientRect(), dd = r.top <= y && r.bottom >= y ? 0 : Math.min(Math.abs(r.top - y), Math.abs(r.bottom - y)); if (dd < bd){ bd = dd; best = i; } }
+  if (bd > innerHeight){ for (let i = 1; i <= N; i++){ const r = PG[i].el.getBoundingClientRect(); if (r.bottom >= y){ best = i; break; } } }
+  return best; }
+let scT = null;
+function onScroll(){ cur = pageAtCenter(); const off = INFO.offset || 0, bp = cur - off;
+  $('pgBtn').textContent = (bp >= 1 ? bp + '쪽' : '앞부분') + ' · ' + cur + '/' + N;
+  clearTimeout(scT); scT = setTimeout(() => { LS.set('jb-last-' + bid, cur); unloadFar(); }, 300); }
+function go(p, instant){ p = Math.max(1, Math.min(N, p)); const top = PG[p].el.getBoundingClientRect().top + scrollY - $('bar').offsetHeight - 6; scrollTo({ top, behavior: instant ? 'auto' : 'smooth' }); cur = p; setTimeout(onScroll, instant ? 30 : 500); }
+
+async function load(p){
+  const g = PG[p]; if (g.img || g.loading) return; g.loading = true;
+  try {
+    const buf = await (await fetch(bid + '/p' + String(p).padStart(3, '0') + '.bin')).arrayBuffer();
+    const blob = new Blob([await decrypt(buf)], { type: 'image/webp' });
+    g.url = URL.createObjectURL(blob);
+    const img = new Image(); img.alt = ''; img.draggable = false; img.decoding = 'async'; img.src = g.url;
+    await img.decode().catch(() => {});
+    const cv = document.createElement('canvas');
+    g.el.textContent = ''; g.el.append(img, cv); g.img = img; g.cv = cv;
+    bindInk(p); sizeCanvas(p);
+  } catch (e) { g.el.querySelector('.ld') && (g.el.querySelector('.ld').textContent = '불러오지 못했어요'); }
+  g.loading = false;
+}
+function unloadFar(){ PG.forEach((g, i) => { if (g && g.img && Math.abs(i - cur) > 8){ URL.revokeObjectURL(g.url); g.el.innerHTML = '<div class="ld">' + i + ' / ' + N + '</div>'; g.img = g.cv = g.url = null; } }); }
+
+// ---------- 필기 그리기 ----------
+function sizeCanvas(p){ const g = PG[p]; if (!g.cv) return; const r = g.el.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  g.cv.width = Math.round(r.width * d); g.cv.height = Math.round(r.height * d); g.W = r.width; g.H = r.height; g.d = d; render(p); }
+function strokePath(ctx, s, W, H){ const a = s.p; ctx.beginPath(); ctx.moveTo(a[0] * W, a[1] * H);
+  if (a.length === 2){ ctx.lineTo(a[0] * W + .01, a[1] * H); return; }
+  for (let i = 2; i < a.length - 2; i += 2){ const mx = (a[i] + a[i + 2]) / 2 * W, my = (a[i + 1] + a[i + 3]) / 2 * H; ctx.quadraticCurveTo(a[i] * W, a[i + 1] * H, mx, my); }
+  ctx.lineTo(a[a.length - 2] * W, a[a.length - 1] * H); }
+function render(p, live){ const g = PG[p]; if (!g.cv) return; const ctx = g.cv.getContext('2d'), W = g.W, H = g.H;
+  ctx.setTransform(g.d, 0, 0, g.d, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const list = (INK[p] || []).concat(live ? [live] : []);
+  for (const pass of ['hl', 'pen']) for (const s of list){ if (s.t !== pass) continue;
+    ctx.globalCompositeOperation = s.t === 'hl' ? 'multiply' : 'source-over'; ctx.globalAlpha = s.t === 'hl' ? .38 : 1;
+    ctx.strokeStyle = s.c; ctx.lineWidth = s.w * W; strokePath(ctx, s, W, H); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+function bindInk(p){
+  const g = PG[p], cv = g.cv; let live = null, scrollFrom = null, erased = null, pid = null;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  cv.addEventListener('pointerdown', e => {
+    if (mode !== 'ink' || pid !== null) return;
+    if (e.pointerType === 'pen' && !penSeen){ penSeen = true; toast('펜이 감지됐어요. 이제 손가락은 넘기기로 쓰여요.', 2600); }
+    pid = e.pointerId; cv.setPointerCapture(pid); e.preventDefault();
+    // 손가락: '손가락으로도 쓰기'를 켰고 펜을 아직 안 썼으면 쓰기, 아니면 화면 넘기기 (펜을 쓰는 동안 손바닥이 닿아도 안 그려짐)
+    if (e.pointerType === 'touch' && (penSeen || !$('fingerC').checked)){ scrollFrom = [e.clientX, e.clientY]; return; }
+    const [x, y] = pos(e);
+    if (tool.t === 'er'){ erased = []; eraseAt(p, x, y, erased); return; }
+    const W = g.W, base = tool.t === 'hl' ? 16 : 2.2, pr = e.pointerType === 'pen' && e.pressure > 0 ? .7 + e.pressure * .6 : 1;
+    live = { t: tool.t, c: tool.c, w: +(base * pr / W).toFixed(5), p: [+x.toFixed(4), +y.toFixed(4)] }; render(p, live);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid) return;
+    if (scrollFrom){ scrollBy(scrollFrom[0] - e.clientX, scrollFrom[1] - e.clientY); scrollFrom = [e.clientX, e.clientY]; return; }
+    let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null; if (!evs || !evs.length) evs = [e];
+    if (erased){ evs.forEach(ev => { const [x, y] = pos(ev); eraseAt(p, x, y, erased); }); return; }
+    if (!live) return;
+    evs.forEach(ev => { const [x, y] = pos(ev), a = live.p, lx = a[a.length - 2], ly = a[a.length - 1]; if (Math.hypot((x - lx) * g.W, (y - ly) * g.H) > 1.2) a.push(+x.toFixed(4), +y.toFixed(4)); });
+    render(p, live);
+  });
+  const end = e => {
+    if (e.pointerId !== pid) return; pid = null; scrollFrom = null;
+    if (erased){ if (erased.length){ undo.push({ p, add: [], del: erased }); redo.length = 0; markDirty(p); } erased = null; return; }
+    if (live){ (INK[p] = INK[p] || []).push(live); undo.push({ p, add: [live], del: [] }); redo.length = 0; live = null; render(p); markDirty(p); }
+  };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+function eraseAt(p, x, y, out){ const g = PG[p], list = INK[p]; if (!list) return; const R = 12;
+  for (let i = list.length - 1; i >= 0; i--){ const a = list[i].p; for (let j = 0; j < a.length; j += 2){ if (Math.hypot((a[j] - x) * g.W, (a[j + 1] - y) * g.H) < R + list[i].w * g.W / 2){ out.push(list[i]); list.splice(i, 1); break; } } }
+  render(p); }
+function doUndo(from, to, inv){ const a = from.pop(); if (!a) return; const list = INK[a.p] = INK[a.p] || [];
+  (inv ? a.del : a.add).forEach(s => { const k = list.indexOf(s); if (k >= 0) list.splice(k, 1); });
+  (inv ? a.add : a.del).forEach(s => list.push(s));
+  to.push(a); if (PG[a.p].cv) render(a.p); else go(a.p); markDirty(a.p); }
+$('undoB').onclick = () => doUndo(undo, redo, false);
+$('redoB').onclick = () => doUndo(redo, undo, true);
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? doUndo(redo, undo, true) : doUndo(undo, redo, false); } });
+
+// ---------- 막대 ----------
+function setMode(m){ mode = m; document.body.classList.toggle('ink', m === 'ink'); $('mView').classList.toggle('on', m === 'view'); $('mInk').classList.toggle('on', m === 'ink'); $('tools').hidden = m !== 'ink';
+  LS.set('jb-mode', m); }
+$('mView').onclick = () => setMode('view'); $('mInk').onclick = () => setMode('ink');
+$('fingerC').checked = LS.get('jb-finger') === '1'; $('fingerC').onchange = () => LS.set('jb-finger', $('fingerC').checked ? '1' : '0');
+document.querySelectorAll('.tool[data-t]').forEach(b => b.onclick = () => { document.querySelectorAll('.tool[data-t]').forEach(x => x.classList.remove('on')); b.classList.add('on'); tool = { t: b.dataset.t, c: b.dataset.c }; });
+if (LS.get('jb-mode') === 'ink') setMode('ink');
+
+function buildToc(){ const off = INFO.offset || 0;
+  $('toc').innerHTML = INFO.toc.map(([n, p]) => { const lv = /^[ⅠⅡⅢⅣ]|^부록|^표지|^차례|^오리엔테이션/.test(n) ? 0 : /^\d\s/.test(n) ? 1 : 2, bp = p - off;
+    return '<a href="#" class="l' + lv + '" data-p="' + p + '">' + n + '<span>' + (bp >= 1 ? bp : '') + '</span></a>'; }).join('');
+  $('toc').onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); close(); go(+a.dataset.p); }; }
+const sheets = ['tocS', 'menuS'];
+function close(){ sheets.forEach(s => $(s).hidden = true); }
+sheets.forEach(s => $(s).addEventListener('click', e => { if (e.target.id === s || e.target.closest('[data-close]')) close(); }));
+$('pgBtn').onclick = () => { $('tocS').hidden = false; };
+$('menuBtn').onclick = () => { $('menuS').hidden = false; };
+$('jumpF').onsubmit = e => { e.preventDefault(); const v = +$('jumpI').value; if (!v) return; close(); go(v + (INFO.offset || 0)); };
+
+function applyZoom(){ const W = zoom === 1 ? 'min(calc(100vw - 16px), 900px)' : zoom === 2 ? 'min(calc(100vw - 16px), 1300px)' : 'calc(100vw - 4px)';
+  document.documentElement.style.setProperty('--pw', W); $('zoomB').textContent = '🔍 쪽 크기: ' + ['', '기본', '크게', '화면 가득'][zoom]; }
+$('zoomB').onclick = () => { const p = cur; zoom = zoom % 3 + 1; LS.set('jb-zoom', zoom); applyZoom(); setTimeout(() => { PG.forEach((g, i) => g && g.cv && sizeCanvas(i)); go(p, true); }, 30); };
+$('clrPageB').onclick = () => { const list = INK[cur]; if (!list || !list.length) return toast('이 쪽에는 필기가 없어요');
+  if (!confirm('이 쪽(' + cur + '/' + N + ')의 필기를 모두 지울까요? 되돌리기로 살릴 수 있어요.')) return;
+  undo.push({ p: cur, add: [], del: list.slice() }); INK[cur] = []; render(cur); markDirty(cur); close(); };
+$('expB').onclick = () => { const data = { app: 'jet-book', book: bid, ver: 1, saved: new Date().toISOString(), ink: INK };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = '필기_' + BK.title + '_' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); toast('필기를 파일로 저장했어요'); };
+$('impB').onclick = () => $('impF').click();
+$('impF').onchange = async () => { const f = $('impF').files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (d.app !== 'jet-book' || d.book !== bid) throw 0;
+    if (!confirm('지금 이 기기의 필기를 파일의 필기로 바꿀까요?')) return;
+    for (const k in INK){ INK[k] = []; dirty.add(+k); } for (const k in d.ink){ INK[+k] = d.ink[k]; dirty.add(+k); }
+    undo.length = redo.length = 0; await flush(); PG.forEach((g, i) => g && g.cv && render(i)); close(); toast('필기를 가져왔어요'); }
+  catch (e) { toast('이 교재의 필기 파일이 아니에요', 2500); }
+  $('impF').value = ''; };
+})();
+</script>
+</body>
+</html>
