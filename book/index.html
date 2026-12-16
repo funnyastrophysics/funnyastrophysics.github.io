@@ -82,6 +82,11 @@
   /* 차례·메뉴 */
   #simBtn{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;border:0;border-radius:999px;padding:10px 15px;font:inherit;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1b2a55,#2f6fdf);box-shadow:0 8px 22px -8px rgba(16,24,40,.55);cursor:pointer}
   body.ink #simBtn{display:none}
+  #simBtn span{font-weight:800}
+  #simBtn.pop{animation:simPop .6s ease}
+  @keyframes simPop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:none}}
+  #simL a.rec{background:#eef3fd}
+  #simL a.rec span{color:var(--accent);font-weight:700;font-size:12px}
   .sheet{position:fixed;inset:0;z-index:20;background:rgba(10,14,24,.45);display:flex;justify-content:flex-end}
   .sheet .pane{width:min(380px,92vw);height:100%;background:#fff;overflow:auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom));box-shadow:-10px 0 30px rgba(0,0,0,.2)}
   .pane h2{font-size:17px;margin:4px 4px 10px;display:flex;justify-content:space-between;align-items:center}
@@ -150,9 +155,9 @@
 
 <button id="simBtn" type="button" hidden>🔬 시뮬레이션</button>
 <div class="sheet" id="simS" hidden><div class="pane">
-  <h2>이 단원의 시뮬레이션 <button data-close aria-label="닫기">×</button></h2>
+  <h2>이 쪽의 시뮬레이션 <button data-close aria-label="닫기">×</button></h2>
   <div class="toc" id="simL"></div>
-  <p class="note">물리 수업 실험실에서 열려요. 휴대폰의 뒤로 버튼(←)을 누르면 보던 쪽으로 돌아와요.</p>
+  <p class="note">★은 이 쪽 내용으로 고른 추천이에요. 시뮬레이션 왼쪽 위 '← 교재로 돌아가기'를 누르면 보던 쪽으로 돌아와요.</p>
 </div></div>
 <div class="sheet" id="tocS" hidden><div class="pane">
   <h2>차례 <button data-close aria-label="닫기">×</button></h2>
@@ -399,10 +404,18 @@ function close(){ sheets.forEach(s => $(s).hidden = true); }
 sheets.forEach(s => $(s).addEventListener('click', e => { if (e.target.id === s || e.target.closest('[data-close]')) close(); }));
 $('pgBtn').onclick = () => { $('tocS').hidden = false; };
 // 보고 있는 쪽(PDF 쪽 번호)이 속한 절의 시뮬레이션: sims 표에서 시작 쪽이 지금 쪽 이하인 마지막 칸
-function simsAt(p){ const t = BK.sims || []; let r = []; for (const [s, l] of t){ if (s <= p) r = l; else break; } return r.filter(x => SIMT[x]); }
+function secAt(p){ const t = BK.sims || []; let r = []; for (const [s, l] of t){ if (s <= p) r = l; else break; } return r.filter(x => SIMT[x]); }
+// 쪽 추천(book/<이름>/sims.json, 쪽 글자의 낱말 점수) + 절의 시뮬레이션. 절에 짝지은 것을 먼저, 그 안에서는 쪽 낱말 순.
+// 단원 첫 쪽·부록처럼 절 목록이 빈 곳은 보여 주지 않음
+let PS = {}; fetch(bid + '/sims.json').then(r => r.ok ? r.json() : {}).then(d => { PS = d || {}; simKey = ''; if (typeof cur !== 'undefined') syncSim(); }).catch(() => {});
+function simsAt(p){ const sec = secAt(p); if (!sec.length) return []; const pg = (PS[p] || []).filter(x => SIMT[x]);
+  const a = pg.filter(x => sec.includes(x)), b = sec.filter(x => !pg.includes(x)), c = pg.filter(x => !sec.includes(x));
+  return { list: a.concat(b, c), hit: a.length ? a[0] : '' }; }
 let simKey = '';
-function syncSim(){ const l = simsAt(cur), k = l.join(); if (k === simKey) return; simKey = k; $('simBtn').hidden = !l.length;
-  $('simL').innerHTML = l.map(x => '<a href="/physimul/sim/' + x + '/"><b>' + SIMT[x] + '</b><span>▶</span></a>').join(''); }
+function syncSim(){ const r = simsAt(cur), l = r.list || [], k = l.join(); if (k === simKey) return; simKey = k; const btn = $('simBtn'); btn.hidden = !l.length; if (!l.length) return;
+  const top = l[0], nm = SIMT[top]; btn.innerHTML = '🔬 <span>' + (nm.length > 13 ? nm.slice(0, 12) + '…' : nm) + '</span>'; btn.title = '이 쪽 추천 시뮬레이션: ' + nm;
+  btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+  $('simL').innerHTML = l.map((x, i) => '<a href="/physimul/sim/' + x + '/?book=' + bid + '"' + (i === 0 ? ' class="rec"' : '') + '><b>' + (i === 0 ? '★ ' : '') + SIMT[x] + '</b><span>' + (i === 0 ? '이 쪽 추천 ▶' : '▶') + '</span></a>').join(''); }
 $('simBtn').onclick = () => { $('simS').hidden = false; };
 $('menuBtn').onclick = () => { $('menuS').hidden = false; };
 $('jumpF').onsubmit = e => { e.preventDefault(); const v = +$('jumpI').value; if (!v) return; close(); go(v + (INFO.offset || 0)); };
