@@ -96,3 +96,8 @@
   ```
 - **2026-12-16부터는 선생님이 '배포용 한 파일(전체판)'을 직접 줌**(transcript의 `tools/make_standalone.py`로 만든 것, 과목 자료가 안에 들어 있음). 그때는 묶지 않고 그 파일을 그대로 `teacher-src/files/seteuk.html`에 넣고 `content.json`의 '세특 자료' 카드 설명·파일 이름(날짜)을 고친 뒤 `teacher-encrypt.js`
 - `seteuk-pack.py`는 작업대의 `fetch("subjects.json")` 한 곳을 찾아 바꿈. 작업대가 바뀌어 그곳을 못 찾으면 멈추니 도구를 고칠 것
+
+## 탐구활동 추천 사이드바 (`ai/ai.js`)
+- 학과정보 탐색(`career/`)과 진로·진학 센터(`jinro/`)에 `<script src="/ai/ai.js" defer>`로 붙어 있음. 오른쪽 아래 '💡 탐구활동 추천'.
+- ① 지금 보는 학과(`window.JET_AI_MAJOR`) 선배들의 탐구 주제를 과목별로, ② 관심 낱말로 비슷한 주제 찾기(글자 두 개씩 조각 유사도, 브라우저 안에서만 계산). 자료는 `/explorer/data.bin`을 수업 코드(`pq-code`)로 풀어서 씀.
+- ③ '✨ AI로 계획 세우기'는 **학생이 자기 Claude API 키를 연결했을 때만** 보임. 키는 학생 브라우저(localStorage 또는 창을 닫으면 지워지는 sessionStorage)에만 저장, 질문은 브라우저에서 api.anthropic.com으로 바로 감. 저장소·사이트에 키를 넣지 않음.

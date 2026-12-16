@@ -111,7 +111,7 @@
 
   <section id="detail" hidden></section>
 
-  <footer>학과 정보 출처: <a href="https://www.career.go.kr/cloud/m/major/uList" target="_blank" rel="noopener">커리어넷(한국직업능력연구원)</a> 학과정보, 조회순 대학교 1~200위·전문대학 1~30위 (<span id="when"></span> 모음) · 권장 도서: 강원도교육청 진로학업설계 가이드<br>© 2026 이정태. All Rights Reserved.</footer>
+  <footer>학과 정보 출처: <a href="https://www.career.go.kr/cloud/m/major/uList" target="_blank" rel="noopener">커리어넷(한국직업능력연구원)</a> 학과정보, 조회순 대학교 1~200위·전문대학 1~30위 (<span id="when"></span> 모음) · 권장 도서: 강원도교육청 진로학업설계 가이드<br>© 2026 이정태. All Rights Reserved. 본 사이트의 콘텐츠와 데이터(시뮬레이션, 문항, 교재, 자료 등)를 AI 에이전트, 크롤러 등 자동화된 수단으로 무단 수집·복제·재배포하는 행위를 금지하며, 위반 시 관련 법령에 따라 처벌받을 수 있습니다.</footer>
 </div>
 
 <script>
@@ -190,6 +190,7 @@
 
   function route(){
     const mm = location.hash.match(/^#m=(\d+)/), m = mm && ALL.find(x => x.seq === mm[1]);
+    window.JET_AI_MAJOR = m || null;   // 탐구활동 추천 사이드바(ai/ai.js)가 지금 보는 학과로 추천
     document.body.classList.toggle('is-list', !m);
     $('listView').hidden = !!m; $('detail').hidden = !m;
     if (m){ renderDetail(m); window.scrollTo(0, 0); }
@@ -217,6 +218,7 @@
   }).catch(() => { $('list').innerHTML = '<div class="empty">학과 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요.</div>'; });
 })();
 </script>
+<script src="/ai/ai.js" defer></script>
 <!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
 <style>
 body{word-break:keep-all}
