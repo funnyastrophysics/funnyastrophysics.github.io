@@ -38,6 +38,10 @@
   .seg{display:flex;background:#2c3446;border-radius:9px;padding:2px}
   .seg button{border:0;background:none;padding:6px 10px;border-radius:7px;font-size:13px;font-weight:700;color:#aeb6c8;white-space:nowrap}
   .seg button.on{background:#fff;color:var(--bar)}
+  .twob{border:0;border-radius:9px;background:#2c3446;color:#aeb6c8;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+  .twob.on{background:#fff;color:var(--bar)}
+  @media (max-width:520px){ .twob .tl{display:none} .twob{padding:6px 8px} }
+  @media (max-width:380px){ .row1{gap:4px;padding:6px 4px} .row1 a.home{padding:4px 4px} #pgBtn,.seg button{padding:6px 7px;font-size:12px} .twob{padding:6px 6px} #pgBtn .tot{display:none} }
   .ib{background:none;border:0;padding:6px 8px;border-radius:8px;font-size:17px;line-height:1}
   .ib:active{background:#2c3446}
   .row2{display:flex;align-items:center;gap:4px;padding:4px 8px 8px;max-width:1100px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
@@ -123,6 +127,7 @@
       <div class="sp"></div>
       <button id="pgBtn" aria-label="차례와 쪽 이동">-</button>
       <div class="seg" role="group" aria-label="모드"><button id="mView" class="on">보기</button><button id="mInk">✏️ 필기</button></div>
+      <button id="twoB" class="twob" type="button" aria-pressed="false" title="두 쪽 보기">📖<span class="tl"> 두 쪽</span></button>
       <button class="ib" id="menuBtn" aria-label="메뉴">⋯</button>
     </div>
     <div class="row2" id="tools" hidden>
@@ -159,7 +164,6 @@
   <h2>메뉴 <button data-close aria-label="닫기">×</button></h2>
   <p class="note">필기는 <b>이 기기의 이 브라우저</b>에만 저장되고, 파일로 내보낼 수 없어요. 브라우저의 방문 기록·사이트 데이터를 지우면 필기도 지워져요.</p>
   <button class="mbtn" id="zoomB">🔍 쪽 크기: 기본</button>
-  <button class="mbtn" id="twoB">📖 두 쪽 보기: 끔</button>
   <button class="mbtn danger" id="clrPageB">이 쪽의 필기 모두 지우기</button>
   <p class="note">· 패드: 애플 펜슬(펜)로 쓰면 손가락은 자동으로 넘기기가 돼요. 펜이 없으면 '손가락으로도 쓰기'를 켜세요.<br>· 필기 모드에서는 확대가 안 돼요. 확대하려면 '보기'로 바꾸세요.<br>· 이 교재는 수업용이라 내려받기와 인쇄를 막아 두었어요.</p>
 </div></div>
@@ -283,7 +287,7 @@ function pageAtCenter(){ const y = innerHeight * 0.4; let best = 1, bd = 1e9;
 let scT = null;
 function onScroll(){ cur = pageAtCenter(); const off = INFO.offset || 0, bp = cur - off;
   const pair = document.body.classList.contains('two') && cur % 2 === 0 && cur < N;   // 두 쪽 보기: 왼쪽(짝수)·오른쪽 쪽 번호를 함께
-  $('pgBtn').textContent = (bp >= 1 ? bp + (pair ? '–' + (bp + 1) : '') + '쪽' : '앞부분') + ' · ' + cur + (pair ? '–' + (cur + 1) : '') + '/' + N; syncSim();
+  $('pgBtn').innerHTML = (bp >= 1 ? bp + (pair ? '–' + (bp + 1) : '') + '쪽' : '앞부분') + '<span class="tot"> · ' + cur + (pair ? '–' + (cur + 1) : '') + '/' + N + '</span>'; syncSim();
   clearTimeout(scT); scT = setTimeout(() => { LS.set('jb-last-' + bid, cur); unloadFar(); }, 300); }
 function go(p, instant){ p = Math.max(1, Math.min(N, p)); const top = PG[p].el.getBoundingClientRect().top + scrollY - $('bar').offsetHeight - 6; scrollTo({ top, behavior: instant ? 'auto' : 'smooth' }); cur = p; setTimeout(onScroll, instant ? 30 : 500); }
 
@@ -406,9 +410,9 @@ function applyZoom(){ const W = zoom === 1 ? 'min(calc(100vw - 16px), 900px)' : 
   document.documentElement.style.setProperty('--pw', W); document.documentElement.style.setProperty('--pw2', W2); $('zoomB').textContent = '🔍 쪽 크기: ' + ['', '기본', '크게', '화면 가득'][zoom]; }
 // 두 쪽 보기(기기에 기억). 바꾼 뒤 필기 칸 크기를 다시 맞추고 보던 쪽으로
 let two = LS.get('jb-two') === '1';
-function applyTwo(){ document.body.classList.toggle('two', two); $('twoB').textContent = '📖 두 쪽 보기: ' + (two ? '켬' : '끔'); }
+function applyTwo(){ document.body.classList.toggle('two', two); $('twoB').classList.toggle('on', two); $('twoB').setAttribute('aria-pressed', two ? 'true' : 'false'); $('twoB').title = '두 쪽 보기 ' + (two ? '끄기' : '켜기'); }
 applyTwo();
-$('twoB').onclick = () => { const p = cur; two = !two; LS.set('jb-two', two ? '1' : '0'); applyTwo(); close(); setTimeout(() => { PG.forEach((g, i) => g && g.cv && sizeCanvas(i)); go(p, true); }, 30); };
+$('twoB').onclick = () => { const p = cur; two = !two; LS.set('jb-two', two ? '1' : '0'); applyTwo(); setTimeout(() => { PG.forEach((g, i) => g && g.cv && sizeCanvas(i)); go(p, true); }, 30); };
 $('zoomB').onclick = () => { const p = cur; zoom = zoom % 3 + 1; LS.set('jb-zoom', zoom); applyZoom(); setTimeout(() => { PG.forEach((g, i) => g && g.cv && sizeCanvas(i)); go(p, true); }, 30); };
 $('clrPageB').onclick = () => { const list = INK[cur]; if (!list || !list.length) return toast('이 쪽에는 필기가 없어요');
   if (!confirm('이 쪽(' + cur + '/' + N + ')의 필기를 모두 지울까요? 되돌리기로 살릴 수 있어요.')) return;
