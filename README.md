@@ -101,3 +101,7 @@
 - 학과정보 탐색(`career/`)과 진로·진학 센터(`jinro/`)에 `<script src="/ai/ai.js" defer>`로 붙어 있음. 오른쪽 아래 '💡 탐구활동 추천'.
 - ① 지금 보는 학과(`window.JET_AI_MAJOR`) 선배들의 탐구 주제를 과목별로, ② 관심 낱말로 비슷한 주제 찾기(글자 두 개씩 조각 유사도, 브라우저 안에서만 계산). 자료는 `/explorer/data.bin`을 수업 코드(`pq-code`)로 풀어서 씀.
 - ③ '✨ AI로 계획 세우기'는 **학생이 자기 Claude API 키를 연결했을 때만** 보임. 키는 학생 브라우저(localStorage 또는 창을 닫으면 지워지는 sessionStorage)에만 저장, 질문은 브라우저에서 api.anthropic.com으로 바로 감. 저장소·사이트에 키를 넣지 않음.
+
+## 검색에 안 나오게 하기
+- 선생님 뜻: 구글·네이버 등에서 사이트가 검색되지 않게 함. **새 화면을 만들면 `<head>`에 `<meta name="robots" content="noindex, nofollow">`를 꼭 넣기.**
+- `robots.txt`: AI 수집 로봇은 전체 금지. 검색 로봇은 막지 않음(막으면 noindex 표시를 못 읽어서 주소만 검색에 남을 수 있음).

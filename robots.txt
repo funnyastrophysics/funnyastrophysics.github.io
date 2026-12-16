@@ -39,8 +39,7 @@ User-agent: PanguBot
 User-agent: Scrapy
 Disallow: /
 
-# 그 밖의 로봇(검색 사이트 등): 첫 화면과 수업 자료는 허용, 교사용 화면과 탐구 주제 탐색기는 금지
+# 그 밖의 로봇(검색 사이트 등): 모든 화면에 '검색 결과에 넣지 마세요(noindex)' 표시가 있음.
+# 검색 로봇이 그 표시를 읽어야 검색 결과에서 빠지므로, 여기서는 막지 않음(막으면 주소만 검색에 남을 수 있음).
 User-agent: *
-Disallow: /teacher/
-Disallow: /explorer/
 Allow: /
