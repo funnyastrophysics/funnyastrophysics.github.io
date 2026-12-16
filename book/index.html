@@ -64,6 +64,10 @@
 
   /* 쪽 */
   #pages{padding:10px 0 60px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  /* 두 쪽 보기: 실제 책처럼 왼쪽 짝수 쪽, 오른쪽 홀수 쪽(표지는 오른쪽에 혼자) */
+  body.two #pages{display:grid;grid-template-columns:repeat(2,var(--pw2));justify-content:center;gap:10px 3px;align-items:start}
+  body.two .pg{width:var(--pw2)}
+  body.two .pg[data-p="1"]{grid-column:2}
   .pg{position:relative;width:var(--pw);aspect-ratio:var(--ar);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 20px -10px rgba(0,0,0,.25);overflow:hidden}
   .pg img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
   .pg canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -155,6 +159,7 @@
   <h2>메뉴 <button data-close aria-label="닫기">×</button></h2>
   <p class="note">필기는 <b>이 기기의 이 브라우저</b>에만 저장되고, 파일로 내보낼 수 없어요. 브라우저의 방문 기록·사이트 데이터를 지우면 필기도 지워져요.</p>
   <button class="mbtn" id="zoomB">🔍 쪽 크기: 기본</button>
+  <button class="mbtn" id="twoB">📖 두 쪽 보기: 끔</button>
   <button class="mbtn danger" id="clrPageB">이 쪽의 필기 모두 지우기</button>
   <p class="note">· 패드: 애플 펜슬(펜)로 쓰면 손가락은 자동으로 넘기기가 돼요. 펜이 없으면 '손가락으로도 쓰기'를 켜세요.<br>· 필기 모드에서는 확대가 안 돼요. 확대하려면 '보기'로 바꾸세요.<br>· 이 교재는 수업용이라 내려받기와 인쇄를 막아 두었어요.</p>
 </div></div>
@@ -277,7 +282,8 @@ function pageAtCenter(){ const y = innerHeight * 0.4; let best = 1, bd = 1e9;
   return best; }
 let scT = null;
 function onScroll(){ cur = pageAtCenter(); const off = INFO.offset || 0, bp = cur - off;
-  $('pgBtn').textContent = (bp >= 1 ? bp + '쪽' : '앞부분') + ' · ' + cur + '/' + N; syncSim();
+  const pair = document.body.classList.contains('two') && cur % 2 === 0 && cur < N;   // 두 쪽 보기: 왼쪽(짝수)·오른쪽 쪽 번호를 함께
+  $('pgBtn').textContent = (bp >= 1 ? bp + (pair ? '–' + (bp + 1) : '') + '쪽' : '앞부분') + ' · ' + cur + (pair ? '–' + (cur + 1) : '') + '/' + N; syncSim();
   clearTimeout(scT); scT = setTimeout(() => { LS.set('jb-last-' + bid, cur); unloadFar(); }, 300); }
 function go(p, instant){ p = Math.max(1, Math.min(N, p)); const top = PG[p].el.getBoundingClientRect().top + scrollY - $('bar').offsetHeight - 6; scrollTo({ top, behavior: instant ? 'auto' : 'smooth' }); cur = p; setTimeout(onScroll, instant ? 30 : 500); }
 
@@ -396,7 +402,13 @@ $('menuBtn').onclick = () => { $('menuS').hidden = false; };
 $('jumpF').onsubmit = e => { e.preventDefault(); const v = +$('jumpI').value; if (!v) return; close(); go(v + (INFO.offset || 0)); };
 
 function applyZoom(){ const W = zoom === 1 ? 'min(calc(100vw - 16px), 900px)' : zoom === 2 ? 'min(calc(100vw - 16px), 1300px)' : 'calc(100vw - 4px)';
-  document.documentElement.style.setProperty('--pw', W); $('zoomB').textContent = '🔍 쪽 크기: ' + ['', '기본', '크게', '화면 가득'][zoom]; }
+  const W2 = zoom === 1 ? 'min(calc((100vw - 20px) / 2), 640px)' : zoom === 2 ? 'min(calc((100vw - 20px) / 2), 900px)' : 'calc((100vw - 8px) / 2)';
+  document.documentElement.style.setProperty('--pw', W); document.documentElement.style.setProperty('--pw2', W2); $('zoomB').textContent = '🔍 쪽 크기: ' + ['', '기본', '크게', '화면 가득'][zoom]; }
+// 두 쪽 보기(기기에 기억). 바꾼 뒤 필기 칸 크기를 다시 맞추고 보던 쪽으로
+let two = LS.get('jb-two') === '1';
+function applyTwo(){ document.body.classList.toggle('two', two); $('twoB').textContent = '📖 두 쪽 보기: ' + (two ? '켬' : '끔'); }
+applyTwo();
+$('twoB').onclick = () => { const p = cur; two = !two; LS.set('jb-two', two ? '1' : '0'); applyTwo(); close(); setTimeout(() => { PG.forEach((g, i) => g && g.cv && sizeCanvas(i)); go(p, true); }, 30); };
 $('zoomB').onclick = () => { const p = cur; zoom = zoom % 3 + 1; LS.set('jb-zoom', zoom); applyZoom(); setTimeout(() => { PG.forEach((g, i) => g && g.cv && sizeCanvas(i)); go(p, true); }, 30); };
 $('clrPageB').onclick = () => { const list = INK[cur]; if (!list || !list.length) return toast('이 쪽에는 필기가 없어요');
   if (!confirm('이 쪽(' + cur + '/' + N + ')의 필기를 모두 지울까요? 되돌리기로 살릴 수 있어요.')) return;
