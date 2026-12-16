@@ -176,8 +176,10 @@ const BOOKS = {
   physics:   { title: '물리학', ready: true, sims: [[7, []], [8, ['torque', 'forces']], [12, ['accel', 'pulley', 'projectile']], [17, ['collision']], [21, ['energy']], [25, ['energy', 'heating', 'engine']],
     [29, []], [30, ['efield', 'charging']], [36, ['circuit']], [41, ['capacitor']], [46, ['magnet']], [51, ['bfield', 'motor', 'lorentz']], [56, ['induction', 'generator']],
     [63, []], [64, ['wave', 'superposition', 'slit', 'polarization']], [71, ['optics']], [79, ['photoelectric']], [87, ['atom', 'spectrum', 'rutherford']], [92, ['diode']], [99, ['relativity', 'spacetime']], [107, []]] },
-  mechanics: { title: '역학과 에너지' },
-  emq:       { title: '전자기와 양자' },
+  mechanics: { title: '역학과 에너지', ready: true, sims: [[7, []], [8, ['forces', 'accel']], [14, ['projectile', 'pulley']], [19, ['circular']], [23, ['orbit']], [28, ['energy', 'orbit']], [32, ['equivalence']],
+    [39, []], [40, ['gas']], [45, ['heating']], [50, ['gas', 'engine']], [54, ['engine']], [59, ['engine', 'gas']], [63, []], [64, ['shm']], [70, ['wave']], [75, ['doppler']], [80, ['soundinterf', 'superposition']], [84, ['standing']], [89, []]] },
+  emq:       { title: '전자기와 양자', ready: true, sims: [[7, []], [8, ['efield']], [13, ['charging']], [16, ['bfield', 'lorentz', 'magnet']], [21, ['induction', 'generator', 'motor']], [26, ['capacitor', 'circuit', 'rlc']], [31, ['diode']],
+    [37, []], [38, ['optics']], [45, ['slit']], [51, ['polarization']], [55, ['photoelectric']], [61, ['laser']], [65, []], [66, ['qubit']], [74, ['tunnel', 'well']], [78, ['atom', 'spectrum']], [83, ['particles']], [89, []]] },
   advanced:  { title: '고급 물리학', ready: true, sims: [[7, []], [8, ['projectile', 'circular']], [15, ['forces', 'pulley']], [22, ['energy']], [29, ['energy', 'shm']], [34, ['collide2d']], [38, ['collision', 'collide2d']],
     [47, ['rotation', 'torque', 'precession']], [58, ['orbit']], [65, ['gas']], [71, ['gas', 'engine']], [78, ['engine']], [93, []], [94, ['gauss', 'efield']], [101, ['efield']], [108, ['capacitor']], [114, ['kirchhoff', 'circuit']],
     [119, ['bfield3d', 'bfield']], [128, ['induction', 'generator']], [134, ['rlc', 'capacitor']], [139, ['rlc', 'generator']], [153, ['maxwell']], [161, ['emwave']], [167, []], [168, ['optics']], [185, ['superposition']],
@@ -192,7 +194,7 @@ const SIMT = { accel: '등가속도 운동과 정지 거리', atom: '현대의 �
   maxwell: '맥스웰 방정식', michelson: '마이컬슨 간섭계', motor: '전동기와 스피커', optics: '빛의 굴절과 렌즈·거울', orbit: '인공위성과 탈출 속도', particles: '기본 입자와 핵반응', photoelectric: '광전 효과',
   polarization: '빛의 편광', precession: '팽이와 세차 운동', projectile: '포물선 운동', pulley: '실로 연결된 물체의 운동', relativity: '빛 시계와 시간 팽창', rlc: '교류 회로와 공진',
   rotation: '회전 운동과 각운동량', rutherford: '알파 입자 산란 실험', shm: '단진동', slit: '이중 슬릿과 회절', soundinterf: '음파의 간섭', spacetime: '시공간 도표 (민코프스키)',
-  spectrum: '원자의 에너지 준위와 스펙트럼', superposition: '파동의 중첩', torque: '돌림힘과 평형', tunnel: '터널 효과', wave: '탄성파의 진행, 반사, 투과', well: '무한 퍼텐셜 우물' };
+  spectrum: '원자의 에너지 준위와 스펙트럼', superposition: '파동의 중첩', doppler: '도플러 효과', laser: '레이저와 유도 방출', qubit: '큐비트의 중첩과 측정', standing: '현과 관의 정상파', torque: '돌림힘과 평형', tunnel: '터널 효과', wave: '탄성파의 진행, 반사, 투과', well: '무한 퍼텐셜 우물' };
 const $ = id => document.getElementById(id);
 const bid = (new URLSearchParams(location.search).get('b') || 'physics').replace(/[^a-z]/g, '');
 const BK = BOOKS[bid];
