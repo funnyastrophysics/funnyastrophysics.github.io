@@ -94,4 +94,5 @@
   python3 tools/seteuk-pack.py /home/user/transcript         # teacher-src/files/seteuk.html, 카드 설명·파일 이름(고친 날) 갱신
   TEACHER_CODE=교사용암호 node tools/teacher-encrypt.js      # 예전 판 .bin은 저절로 지워짐
   ```
+- **2026-12-16부터는 선생님이 '배포용 한 파일(전체판)'을 직접 줌**(transcript의 `tools/make_standalone.py`로 만든 것, 과목 자료가 안에 들어 있음). 그때는 묶지 않고 그 파일을 그대로 `teacher-src/files/seteuk.html`에 넣고 `content.json`의 '세특 자료' 카드 설명·파일 이름(날짜)을 고친 뒤 `teacher-encrypt.js`
 - `seteuk-pack.py`는 작업대의 `fetch("subjects.json")` 한 곳을 찾아 바꿈. 작업대가 바뀌어 그곳을 못 찾으면 멈추니 도구를 고칠 것
