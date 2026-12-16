@@ -97,7 +97,7 @@
     <span class="eyebrow fade d1">물리 수업 자료실</span>
     <h1 class="fade d2"><span class="jet">JET</span> Physics</h1>
     <p class="fade d3">시뮬레이션으로 보고, 기출문제로 확인하고, 탐구 주제를 찾아보세요.</p>
-    <div class="nums fade d3"><span><b data-n="55">55</b>시뮬레이션</span><span><b data-n="5039">5,039</b>기출문제</span><span><b data-n="8">8</b>측정 도구</span><span><b data-n="4">4</b>수업 교재</span></div>
+    <div class="nums fade d3"><span><b id="simN" data-n="55">55</b>시뮬레이션</span><span><b data-n="5039">5,039</b>기출문제</span><span><b data-n="8">8</b>측정 도구</span><span><b data-n="4">4</b>수업 교재</span></div>
   </div>
 </header>
 
@@ -106,7 +106,7 @@
     <div class="item go c1">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(120 12 12)"/></svg></div>
       <h2><a href="/physimul/">물리 수업 실험실<span class="arr">→</span></a></h2>
-      <p>손으로 움직여 보는 시뮬레이션 55개. 물리학, 역학과 에너지, 전자기와 양자, 고급 물리학</p>
+      <p>손으로 움직여 보는 시뮬레이션 <span id="simN2">55</span>개. 물리학, 역학과 에너지, 전자기와 양자, 고급 물리학</p>
       <div class="sub"><a href="/physimul/">시뮬레이션</a><a href="/physimul/#tools">측정 도구</a></div>
     </div>
     <div class="item go c2">
@@ -196,8 +196,11 @@
     if (!still) requestAnimationFrame(frame);
   }
   let shoot = null;
-  if (!still) document.querySelectorAll('.nums b').forEach(b => { const n = +b.dataset.n, t0 = performance.now() + 450;
-    (function f(now){ let k = Math.min(1, Math.max(0, (now - t0) / 1200)); k = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(n * k).toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(f); })(t0); });
+  // 시뮬레이션 수는 물리 수업 실험실 첫 화면의 카드를 세어서(새로 만들면 저절로 바뀜)
+  fetch('/physimul/').then(r => r.ok ? r.text() : '').then(t => { const n = new Set(t.match(/href="sim\/[^"\/]+\//g) || []).size;
+    if (n > 10){ const b = document.getElementById('simN'); b.dataset.n = n; if (still || b.dataset.done) b.textContent = n; document.getElementById('simN2').textContent = n; } }).catch(() => {});
+  if (!still) document.querySelectorAll('.nums b').forEach(b => { const t0 = performance.now() + 450;
+    (function f(now){ const n = +b.dataset.n; let k = Math.min(1, Math.max(0, (now - t0) / 1200)); k = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(n * k).toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(f); else b.dataset.done = 1; })(t0); });
   if (still) frame(8000); else requestAnimationFrame(frame);
 })();
 </script>
