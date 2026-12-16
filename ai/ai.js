@@ -1,15 +1,20 @@
 /* JET 탐구활동 추천 사이드바
  * ① 선배 탐구 주제: 지금 보는 학과(같은·비슷한 학과) 합격생의 세특 탐구 주제를 과목별로 보여 줌
  * ② 관심 낱말로 찾기: 브라우저 안에서 글자 조각 유사도로 비슷한 주제를 찾음(아무것도 저장·전송하지 않음)
- * ③ ✨ AI에게 더 물어보기: 학생 본인의 Claude API 키가 연결됐을 때만 나타남. 키는 이 브라우저에만 저장,
- *    질문은 api.anthropic.com으로만 감(jetphysics.kr에는 서버가 없음).
+ * ③ ✨ AI에게 더 물어보기: 학생 본인의 API 키(Claude sk-ant-… 또는 BAZE baze_…)가 연결됐을 때만 나타남.
+ *    키는 이 브라우저에만 저장, 질문은 api.anthropic.com 또는 api.baze.co로만 감(jetphysics.kr에는 서버가 없음).
  * 탐구 주제 자료는 탐구 주제 탐색기(/explorer/data.bin)를 수업 코드로 풀어서 씀(코드는 'pq-code'에 함께 저장).
  * 쓰는 법: <script src="/ai/ai.js" defer></script>. 화면이 window.JET_AI_MAJOR 에 지금 보는 학과(majors.json 항목)를 넣어 두면 그 학과로 추천.
  * 클래스 이름은 모두 jt-ai… (다크 모드 변환기가 jt- 로 시작하는 규칙은 건드리지 않음)
  */
 (function () {
   if (window.__jetAI) return; window.__jetAI = 1;
-  var API = 'https://api.anthropic.com/v1/messages';
+  // 키 모양으로 보낼 곳을 정함: sk-ant-… → Anthropic, baze_… → BAZE API Gateway(Anthropic 형식 그대로 전달)
+  var PROVIDERS = {
+    anthropic: { name: 'Anthropic', url: 'https://api.anthropic.com/v1/messages', re: /^sk-ant-[\w-]{10,}$/ },
+    baze: { name: 'BAZE', url: 'https://api.baze.co/v1/gateway/claude/v1/messages/', re: /^baze_[A-Za-z0-9]{20,}$/ }
+  };
+  function provider(k) { for (var id in PROVIDERS) if (PROVIDERS[id].re.test(k)) return id; return ''; }
   var MODELS = [
     ['claude-opus-5-5', 'Claude Opus 5.5 (가장 똑똑해요, 기본)'],
     ['claude-sonnet-5-5', 'Claude Sonnet 5.5 (빠르고 더 저렴해요)'],
@@ -210,7 +215,7 @@
     + '<div class="jt-ai-body"></div><div class="jt-ai-ft" hidden></div>';
   var body = box.querySelector('.jt-ai-body'), foot = box.querySelector('.jt-ai-ft'), keyBtn = box.querySelector('.key');
   document.body.appendChild(fab); document.body.appendChild(dim); document.body.appendChild(box);
-  function keyBadge() { var on = !!getKey(); keyBtn.classList.toggle('on', on); keyBtn.textContent = on ? '✨ AI 연결됨' : '✨ AI 키'; }
+  function keyBadge() { var on = !!getKey(); keyBtn.classList.toggle('on', on); keyBtn.textContent = on ? '✨ AI 연결됨' + (provider(getKey()) === 'baze' ? '(BAZE)' : '') : '✨ AI 키'; }
 
   var view = 'home', lastQ = '', busy = null, history = [], sentMajor = '';
   function open() { box.hidden = false; dim.hidden = false; fab.hidden = true; keyBadge(); home(); }
@@ -295,16 +300,16 @@
     view = 'set'; foot.hidden = true; foot.innerHTML = '';
     var has = !!getKey();
     body.innerHTML = '<div class="jt-ai-set"><button type="button" class="jt-ai-back">← 추천으로</button><h3>✨ 내 API 키 연결하기</h3><ul>'
-      + '<li>AI 기능은 <b>내 Claude API 키</b>로 움직여요. 사용 요금은 키 주인에게 나가요. 키가 없어도 위의 탐구 주제 추천은 그대로 쓸 수 있어요.</li>'
+      + '<li>AI 기능은 <b>내 API 키</b>(BAZE 키 <b>baze_…</b> 또는 Claude 키 <b>sk-ant-…</b>)로 움직여요. 사용 요금은 키 주인에게 나가요. 키가 없어도 위의 탐구 주제 추천은 그대로 쓸 수 있어요.</li>'
       + '<li>키는 <b>이 브라우저에만</b> 저장돼요. jetphysics.kr이나 선생님에게는 가지 않아요.</li>'
-      + '<li>AI에게 물어볼 때만 질문과 고른 주제, 지금 보는 학과 정보가 Anthropic(Claude를 만든 회사)으로 보내져요. <b>이름·학번·연락처는 적지 마세요.</b></li>'
+      + '<li>AI에게 물어볼 때만 질문과 고른 주제, 지금 보는 학과 정보가 키를 만든 곳(BAZE 또는 Anthropic)으로 보내져요. <b>이름·학번·연락처는 적지 마세요.</b></li>'
       + '<li>학교 컴퓨터처럼 여럿이 쓰는 기기에서는 \'이 기기에 기억하기\'를 끄세요. 창을 닫으면 키가 지워져요.</li></ul>'
-      + '<label for="jtAiKey">Claude API 키</label><input id="jtAiKey" type="password" autocomplete="off" spellcheck="false" placeholder="' + (has ? '연결된 키가 있어요 (바꾸려면 새로 입력)' : 'sk-ant-로 시작하는 키') + '">'
+      + '<label for="jtAiKey">API 키</label><input id="jtAiKey" type="password" autocomplete="off" spellcheck="false" placeholder="' + (has ? '연결된 ' + PROVIDERS[provider(getKey())||'anthropic'].name + ' 키가 있어요 (바꾸려면 새로 입력)' : 'baze_ 또는 sk-ant-로 시작하는 키') + '">'
       + '<label class="chk"><input type="checkbox" id="jtAiRem"' + (has && remembered() ? ' checked' : '') + '> 이 기기에 기억하기</label>'
       + '<label for="jtAiModel">AI 모델</label><select id="jtAiModel">' + MODELS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === getModel() ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>'
       + '<div class="msg">' + esc(msg || '') + '</div>'
       + '<div class="row"><button class="jt-ai-go" type="button" data-s="save">' + (has ? '저장' : '연결하기') + '</button>' + (has ? '<button class="sub" type="button" data-s="del">연결 끊기(키 지우기)</button>' : '') + '</div>'
-      + '<div class="help">키는 Claude Console(console.anthropic.com)에서 만들 수 있어요. 계정을 만들 수 있는 나이와 요금 안내는 그곳에서 확인하세요.</div></div>';
+      + '<div class="help">BAZE 키는 BAZE의 API Gateway 화면에서, Claude 키는 Claude Console(console.anthropic.com)에서 만들어요. 사용한 만큼 키를 만든 계정의 크레딧이 빠져요.</div></div>';
     body.querySelector('.jt-ai-back').onclick = home;
     var k = body.querySelector('#jtAiKey');
     body.querySelector('.row').onclick = function (e) {
@@ -313,7 +318,7 @@
       var v = k.value.trim(), rem = body.querySelector('#jtAiRem').checked;
       setModel(body.querySelector('#jtAiModel').value);
       if (!v && has) { setKey(getKey(), rem); keyBadge(); home(); return; }
-      if (!/^sk-ant-[\w-]{10,}$/.test(v)) { settings('키 모양이 달라요. sk-ant-로 시작하는 키를 붙여 넣어 주세요.'); return; }
+      if (!provider(v)) { settings('키 모양이 달라요. baze_ 또는 sk-ant-로 시작하는 키를 붙여 넣어 주세요.'); return; }
       setKey(v, rem); keyBadge(); home();
     };
   }
@@ -350,10 +355,10 @@
 
   function addMsg(cls, html) { var d = el('div', 'jt-ai-msg ' + cls, html); body.appendChild(d); body.scrollTop = body.scrollHeight; return d; }
   function errText(status, data) {
-    var t = data && data.error && data.error.message || '';
+    var t = data && (data.error && data.error.message || data.detail && (data.detail.message || (typeof data.detail === 'string' ? data.detail : ''))) || '';
     if (status === 401) return 'API 키가 맞지 않아요. 위의 \'✨ AI\' 단추에서 다시 넣어 주세요.';
-    if (status === 403) return '이 키로는 쓸 수 없어요(권한 없음). Claude Console에서 키를 확인해 주세요.';
-    if (/credit balance|billing/i.test(t)) return '키에 남은 크레딧이 없어요. Claude Console에서 크레딧을 확인해 주세요.';
+    if (status === 402 || /credit balance|billing|크레딧/i.test(t)) return '키에 남은 크레딧이 없어요. 키를 만든 곳에서 크레딧을 확인해 주세요.';
+    if (status === 403) return '이 키로는 쓸 수 없어요(권한 없음). 키를 만든 곳에서 키 상태를 확인해 주세요.';
     if (status === 429) return '짧은 시간에 너무 많이 물어봤어요. 잠시 뒤에 다시 해 보세요.';
     if (status === 529 || status === 503) return 'AI가 지금 바빠요. 잠시 뒤에 다시 해 보세요.';
     if (status === 404) return '고른 모델을 이 키로 쓸 수 없어요. \'✨ AI\' 단추에서 다른 모델을 골라 보세요.';
@@ -370,18 +375,18 @@
     addMsg('u', '<div>' + esc(show) + '</div>');
     history.push({ role: 'user', content: content });
     var out = addMsg('a', '<span class="wait">생각하고 있어요<i></i><i></i><i></i></span>');
-    var model = getModel(), ctrl = new AbortController(); busy = ctrl;
+    var model = getModel(), prov = provider(key) || 'anthropic', ctrl = new AbortController(); busy = ctrl;
     sendBtn.textContent = '멈추기'; sendBtn.classList.add('stop');
     var req = { model: model, max_tokens: 16000, stream: true, system: SYSTEM, messages: history, output_config: { effort: 'medium' } };
     var headers = { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' };
-    if (model !== 'claude-haiku-5-5') { req.fallbacks = 'default'; headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; }   // 안전 검사로 거절되면 서버가 다른 모델로 이어서 답함
+    if (prov === 'anthropic' && model !== 'claude-haiku-5-5') { req.fallbacks = 'default'; headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; }   // 안전 검사로 거절되면 서버가 다른 모델로 이어서 답함
     var blocks = [], stop = '', shown = '';
     function textNow() { return blocks.filter(function (b) { return b && b.type === 'text'; }).map(function (b) { return b.text || ''; }).join(''); }
     function paint() { var t = textNow(); if (t && t !== shown) { shown = t; out.innerHTML = md(t); if (body.scrollHeight - body.scrollTop - body.clientHeight < 160) body.scrollTop = body.scrollHeight; } }
     function finish() { busy = null; if (sendBtn) { sendBtn.textContent = '보내기'; sendBtn.classList.remove('stop'); } }
     function fail(msg) { history.pop(); if (addedMajor) sentMajor = ''; out.remove(); addMsg('err', esc(msg)); finish(); }
 
-    fetch(API, { method: 'POST', headers: headers, body: JSON.stringify(req), signal: ctrl.signal }).then(function (r) {
+    fetch(PROVIDERS[prov].url, { method: 'POST', headers: headers, body: JSON.stringify(req), signal: ctrl.signal }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return null; }).then(function (d) { throw { status: r.status, data: d }; });
       var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
       function handle(ev) {
@@ -421,7 +426,7 @@
         return;
       }
       if (e && typeof e === 'object' && 'status' in e) fail(errText(e.status, e.data));
-      else fail('인터넷 연결을 확인해 주세요. 학교 인터넷에서 api.anthropic.com이 막혀 있을 수도 있어요.');
+      else fail('인터넷 연결을 확인해 주세요. 학교 인터넷에서 ' + PROVIDERS[prov].url.split('/')[2] + '이(가) 막혀 있을 수도 있어요.');
     });
   }
 })();
