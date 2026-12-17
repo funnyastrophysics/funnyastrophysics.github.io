@@ -32,6 +32,9 @@
   .soon .tag{align-self:flex-start;font-size:12px;color:var(--sub);background:#eceef2;border-radius:6px;padding:3px 8px;margin-top:12px}
   .note{margin:18px 2px 0;font-size:13px;color:var(--sub);line-height:1.6}
   .lock{max-width:440px;margin:6px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 20px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.12)}
+  .lock .mascot{display:block;width:170px;max-width:55%;height:auto;margin:0 auto 14px;border-radius:16px;box-shadow:0 8px 20px -12px rgba(16,24,40,.35);animation:bob 3s ease-in-out infinite;-webkit-user-drag:none;user-select:none}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-1.5deg)}}
+  @media (prefers-reduced-motion:reduce){ .lock .mascot{animation:none} }
   .lock h2{margin:0 0 6px;font-size:19px}
   .lock p{margin:0;color:var(--sub);font-size:14px;line-height:1.55}
   .lock .row{display:flex;gap:8px;margin-top:14px}
@@ -73,7 +76,7 @@
   <p class="hint">세특 작업실, 창체 작업실, 출제 작업실처럼 수업 준비에 쓰는 것들을 모아 두는 곳이에요.</p>
 
   <form class="lock" id="lock" autocomplete="off">
-    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <img class="mascot" src="nongdamgom.webp" width="350" height="322" alt="머리에 노란 오리를 얹은 농담곰" draggable="false">
     <h2>교사용 암호</h2>
     <p>선생님만 보는 자료예요. 교사용 암호를 넣어 주세요.</p>
     <div class="row"><input id="code" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="교사용 암호" placeholder="암호"><button type="submit" id="go">열기</button></div>
