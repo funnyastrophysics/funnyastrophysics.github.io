@@ -105,3 +105,8 @@
 ## 검색에 안 나오게 하기
 - 선생님 뜻: 구글·네이버 등에서 사이트가 검색되지 않게 함. **새 화면을 만들면 `<head>`에 `<meta name="robots" content="noindex, nofollow">`를 꼭 넣기.**
 - `robots.txt`: AI 수집 로봇은 전체 금지. 검색 로봇은 막지 않음(막으면 noindex 표시를 못 읽어서 주소만 검색에 남을 수 있음).
+
+## 💬 한마디 남기기 (`fb/fb.js`)
+- 수업 자료실(`class/`)과 진로·진학 센터(`jinro/`) 맨 아래(footer 위)에 붙는 익명 후기 칸. `<script src="/fb/fb.js" defer>`.
+- 보낸 글은 선생님 구글 설문지(질문 하나 "사이트에 한마디 남겨 주세요.")로 바로 들어감(`fetch` no-cors로 `formResponse`에 보냄). 결과는 구글 설문지 '응답' 탭에서 봄.
+- 설문지를 바꾸면 `fb.js` 맨 위 `FORM`(…/formResponse 주소)과 `ENTRY`(질문 번호)만 고치기. 같은 기기에서 30초에 한 번, 300자까지.
