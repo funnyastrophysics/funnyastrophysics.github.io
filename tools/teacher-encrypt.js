@@ -1,7 +1,7 @@
 // 교사용 자료실(teacher/)의 목록과 파일을 교사용 암호로 잠급니다(AES-GCM, 열쇠는 PBKDF2). 암호는 저장소에 적지 않습니다.
 // TEACHER_CODE=교사용암호 node tools/teacher-encrypt.js            (teacher-src/ → teacher/meta.json, teacher/files/*.bin)
 // teacher-src/content.json 모양:
-//   {"cards": [{"icon": "cap|doc|list|folder|star", "title": "…", "desc": "…",
+//   {"cards": [{"icon": "cap|doc|list|folder|star|team", "title": "…", "desc": "…", "released": "카드에 보일 릴리즈 날짜(선택, 예: 2026-12-17 오전 10:16 · 빌드 2e999e4)",
 //               "href": "/주소/"(누르면 이동, 선택), "soon": true(준비 중, 선택),
 //               "files": [{"name": "화면에 보일 이름.pdf", "src": "teacher-src/files 안의 파일 이름"}](선택, href 없는 카드만)}]}
 // teacher-src/ 는 저장소에 올리지 않습니다(.gitignore). 잃어버리면 tools/teacher-decrypt.js 로 되살립니다.

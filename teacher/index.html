@@ -27,6 +27,9 @@
   .item h2 .arr{display:inline-block;margin-left:4px;color:var(--accent);transition:transform .25s}
   @media (hover:hover){ a.item:hover h2 .arr{transform:translateX(4px)} }
   .item p{margin:0;color:var(--sub);font-size:14px;line-height:1.55}
+  .item .rel{align-self:flex-start;display:inline-flex;flex-wrap:wrap;column-gap:8px;margin:0 0 8px;font-size:12.5px;font-weight:700;color:#2e7d5b;background:#e6f5ee;border-radius:10px;padding:3px 10px}
+  .item .rel span{white-space:nowrap}.item .rel span+span{font-weight:600;opacity:.85}
+  html[data-theme=dark] .item .rel{color:#7fdcae;background:#163328}
   .soon{background:rgba(255,255,255,.6);border-style:dashed}
   .soon .ico{filter:grayscale(.6);opacity:.7}
   .soon .tag{align-self:flex-start;font-size:12px;color:var(--sub);background:#eceef2;border-radius:6px;padding:3px 8px;margin-top:12px}
@@ -119,7 +122,7 @@
       const ico = '<div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[c.icon] || ICONS.doc) + '</svg></div>';
       const files = (c.files || []).length ? '<div class="files">' + c.files.map((f, j) => '<button type="button" data-c="' + i + '" data-f="' + j + '">' + esc(f.name) + '<small>' + size(f.size) + '</small></button>').join('') + '</div>' : '';
       if (c.href) return '<a class="item" href="' + esc(c.href) + '">' + ico + '<h2>' + esc(c.title) + '<span class="arr">→</span></h2><p>' + esc(c.desc) + '</p></a>';
-      return '<div class="item' + (c.soon ? ' soon' : '') + '">' + ico + '<h2>' + esc(c.title) + '</h2><p>' + esc(c.desc) + '</p>' + files + (c.soon ? '<span class="tag">준비 중</span>' : '') + '</div>';
+      return '<div class="item' + (c.soon ? ' soon' : '') + '">' + ico + '<h2>' + esc(c.title) + '</h2>' + (c.released ? '<span class="rel">' + ('🗓 릴리즈 ' + c.released).split(' · ').map(x => '<span>' + esc(x) + '</span>').join('') + '</span>' : '') + '<p>' + esc(c.desc) + '</p>' + files + (c.soon ? '<span class="tag">준비 중</span>' : '') + '</div>';
     }).join('');
     $('grid').onclick = async e => {
       const b = e.target.closest('button[data-f]'); if (!b) return; e.preventDefault();
