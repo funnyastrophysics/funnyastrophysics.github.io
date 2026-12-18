@@ -183,6 +183,7 @@
       + sec('권장 도서', m.books && m.books.length ? '<ul class="books">' + m.books.map(x => '<li><b>' + esc(x.title) + '</b>' + (x.author ? ' <span>' + esc(x.author) + '</span>' : '') + '</li>').join('') + '</ul>' + (m.guideName ? '<div class="src">비슷한 학과인 \'' + esc(m.guideName) + '\'의 권장 도서예요</div>' : '') : '')
       + sec('관련 세부 학과', m.related && m.related.length ? '<p class="rel">' + m.related.map(esc).join(', ') + '</p><div class="src">대학마다 이름이 다른 비슷한 학과예요</div>' : '')
       + sec('추천 진로 활동', m.activities && m.activities.length ? '<div class="subj">' + m.activities.map(a => '<div><b>' + esc(a.name) + '</b>' + (a.desc ? '<span>' + esc(a.desc) + '</span>' : '') + '</div>').join('') + '</div><div class="src">출처: 커리어넷 학과정보</div>' : '')
+      + sec('진로 탐색 활동 <small style="font-weight:400;color:var(--sub);font-size:13px">더 해 볼 만한 것</small>', m.guideActs && m.guideActs.length ? '<div class="subj">' + m.guideActs.map(a => '<div><b>' + esc(a.name) + '</b>' + (a.desc ? '<span>' + esc(a.desc) + '</span>' : '') + '</div>').join('') + '</div><div class="src">출처: 강원도교육청 진로학업설계 가이드</div>' : '')
       + '<a class="explore" href="/explorer/#major=' + encodeURIComponent(stem(m.name)) + '">이 학과 선배들의 탐구 주제 보기 →<small>탐구 주제 탐색기에서 \'' + esc(stem(m.name)) + '\' 학과 합격생의 세특 탐구 주제를 찾아요. 수업 코드가 필요해요.</small></a>'
       + '<a class="orig" href="' + esc(m.url) + '" target="_blank" rel="noopener">커리어넷에서 더 보기 ↗</a>';
     $('dback').onclick = () => fromList ? history.back() : (location.hash = '');
