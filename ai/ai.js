@@ -63,7 +63,7 @@
     '.jt-ai-grp{margin:0 0 10px}.jt-ai-grp > .gl{font-size:12.5px;font-weight:800;color:#2f6fdf;margin:0 0 4px}',
     '.jt-ai-t{border:1px solid #e3e7ee;border-radius:12px;padding:9px 11px;margin:0 0 6px;background:#fbfcfe}',
     '.jt-ai-t .tx{font-size:14px;font-weight:600}',
-    '.jt-ai-t .mt{font-size:11.5px;color:#5b6475;margin-top:2px}.jt-ai-t .mt .phy{color:#2f6fdf;font-weight:800}',
+    '.jt-ai-t .mt{font-size:11.5px;color:#5b6475;margin-top:2px}',
     '.jt-ai-t .ac{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}',
     '.jt-ai-t .ac button{border:1px solid #d5dce8;background:#fff;color:#33405a;font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;cursor:pointer}',
     '.jt-ai-t .ac button.ai{border-color:rgba(47,111,223,.45);color:#2f6fdf;background:rgba(47,111,223,.06)}',
@@ -106,7 +106,7 @@
     'html[data-theme=dark] .jt-ai-t .ac button{background:#171c25;border-color:#33405a;color:#c9d2e3}',
     'html[data-theme=dark] .jt-ai-q input,html[data-theme=dark] .jt-ai-ft textarea,html[data-theme=dark] .jt-ai-set input[type=password],html[data-theme=dark] .jt-ai-set select{background:#0e1218;border-color:#2a3140}',
     'html[data-theme=dark] .jt-ai-cta{background:#141a26;border-color:#2c3e66}',
-    'html[data-theme=dark] .jt-ai-grp > .gl,html[data-theme=dark] .jt-ai-chips button,html[data-theme=dark] .jt-ai-t .ac button.ai,html[data-theme=dark] .jt-ai-more,html[data-theme=dark] .jt-ai-back,html[data-theme=dark] .jt-ai-cta button,html[data-theme=dark] .jt-ai-t .mt .phy{color:#8fb2ff}',
+    'html[data-theme=dark] .jt-ai-grp > .gl,html[data-theme=dark] .jt-ai-chips button,html[data-theme=dark] .jt-ai-t .ac button.ai,html[data-theme=dark] .jt-ai-more,html[data-theme=dark] .jt-ai-back,html[data-theme=dark] .jt-ai-cta button{color:#8fb2ff}',
     'html[data-theme=dark] .jt-ai-msg.err{color:#ff8a80}',
     '@media (prefers-reduced-motion:reduce){.jt-ai{animation:none}}'
   ].join('\n');
@@ -231,7 +231,7 @@
   // ---------- ①② 추천 화면 ----------
   function topicCard(i, simOk) {
     var t = T[i], d = el('div', 'jt-ai-t');
-    d.innerHTML = '<div class="tx">' + esc(t.text) + '</div><div class="mt"><span' + (t.group === '물리' ? ' class="phy"' : '') + '>' + esc(t.subj) + '</span> · ' + esc(t.major) + ' 선배' + (t.lv ? ' · 난이도 ' + (Math.round(t.lv * 10) / 10).toFixed(1) : '') + '</div>';
+    d.innerHTML = '<div class="tx">' + esc(t.text) + '</div><div class="mt"><span>' + esc(t.subj) + '</span> · ' + esc(t.major) + ' 선배' + (t.lv ? ' · 난이도 ' + (Math.round(t.lv * 10) / 10).toFixed(1) : '') + '</div>';
     var ac = el('div', 'ac');
     if (simOk && t.sim.length) { var sb = el('button', '', '비슷한 주제 ▾'); sb.type = 'button'; sb.onclick = function () { var x = d.querySelector('.jt-ai-sim'); if (x) { x.remove(); sb.textContent = '비슷한 주제 ▾'; return; } var w = el('div', 'jt-ai-sim'); t.sim.slice(0, 5).forEach(function (j) { if (T[j]) w.appendChild(topicCard(j, false)); }); d.appendChild(w); sb.textContent = '비슷한 주제 ▴'; }; ac.appendChild(sb); }
     if (getKey()) { var ab = el('button', 'ai', '✨ AI로 계획 세우기'); ab.type = 'button'; ab.onclick = function () { planFor(t); }; ac.appendChild(ab); }   // 키가 연결됐을 때만
@@ -257,7 +257,7 @@
       body.appendChild(el('h3', '', '「' + esc(m.name) + '」 선배들의 탐구 주제' + '<small>' + ids.length + '개</small>'));
       if (ids.length) {
         ids.forEach(function (i) { var k = T[i].group || '기타'; (g[k] = g[k] || []).push(i); });
-        var keys = Object.keys(g).sort(function (a, b) { return (b === '물리') - (a === '물리') || g[b].length - g[a].length; });
+        var keys = Object.keys(g).sort(function (a, b) { return g[b].length - g[a].length; });
         keys.forEach(function (k) {
           var seen = {}, u = g[k].filter(function (i) { if (seen[T[i].text]) return false; seen[T[i].text] = 1; return true; });
           var gr = el('div', 'jt-ai-grp'); gr.appendChild(el('div', 'gl', esc(k) + ' (' + u.length + ')')); gr.appendChild(list(u, 3)); body.appendChild(gr);

@@ -70,7 +70,6 @@
   .pills button,.pills span{border:1px solid var(--line);background:#fafbfd;border-radius:999px;padding:5px 11px;font-size:14px;cursor:pointer;color:var(--ink)}
   .pills span{cursor:default}
   .pills button:hover{border-color:var(--accent);color:var(--accent)}
-  .pills .phy{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:700}
   .pills .etc{border:0;background:none;color:var(--sub);padding:5px 2px;cursor:default}
   .src{font-size:12px;color:var(--sub);margin-top:10px}
   .subj{display:grid;gap:10px}
@@ -118,7 +117,6 @@
 // 학과정보 탐색: majors.json(커리어넷 학과정보)을 불러와 목록·검색·과목으로 찾기·자세히 보기
 (function(){
   const $ = id => document.getElementById(id);
-  const PHY = ['물리학', '역학과 에너지', '전자기와 양자'];
   const FIELDS = ['인문계열', '사회계열', '교육계열', '공학계열', '자연계열', '의약계열', '예체능계열'];
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const norm = t => String(t || '').toLowerCase().replace(/\s+/g, '');
@@ -170,7 +168,7 @@
     const pills = (arr, kind) => '<div class="pills">' + arr.map(x => '<button data-' + kind + '="' + esc(x) + '"' + '' + '>' + esc(x) + '</button>').join('') + '</div>';
     const sec = (title, body) => body ? '<div class="sec"><h3><i></i>' + title + '</h3>' + body + '</div>' : '';
     const p = t => t ? t.split(/\n+/).map(x => '<p>' + esc(x) + '</p>').join('') : '';
-    const s22 = m.subjects2022.length ? m.subjects2022.map(g => '<div class="grp">' + (g.group ? '<div class="gl">' + esc(g.group) + '</div>' : '') + '<div class="pills">' + g.subjects.map(x => '<span' + (PHY.includes(x) ? ' class="phy"' : '') + '>' + esc(x) + '</span>').join('') + (g.more ? '<span class="etc">등</span>' : '') + '</div>' + '</div>').join('')
+    const s22 = m.subjects2022.length ? m.subjects2022.map(g => '<div class="grp">' + (g.group ? '<div class="gl">' + esc(g.group) + '</div>' : '') + '<div class="pills">' + g.subjects.map(x => '<span>' + esc(x) + '</span>').join('') + (g.more ? '<span class="etc">등</span>' : '') + '</div>' + '</div>').join('')
       + (m.subjects2022Source ? '<div class="src">원출처: ' + esc(m.subjects2022Source) + '</div>' : '') : '';
     $('detail').innerHTML = '<button class="back" id="dback">‹ 목록으로</button>'
       + '<div class="dhead"><h2>' + esc(m.name) + '</h2><div class="tags"><span>' + esc(m.type) + ' 인기 ' + m.rank + '위</span><span class="g">' + esc(m.field) + '</span></div></div>'
