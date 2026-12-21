@@ -80,6 +80,22 @@
   .books li::before{content:'📖';position:absolute;left:-4px;font-size:12px;top:2px}
   .books li span{color:var(--sub);font-size:13px}
   .rel{font-size:14px!important;color:var(--sub)}
+  .papers{margin:0;padding:0;list-style:none;display:grid;gap:9px;counter-reset:pp}
+  .papers li{position:relative;padding-left:24px;font-size:15px;line-height:1.5}
+  .papers li::before{counter-increment:pp;content:counter(pp);position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:var(--soft);color:var(--accent);font-size:11px;font-weight:800;display:grid;place-items:center}
+  .papers li a{color:var(--ink);text-decoration:none;font-weight:600}
+  .papers li a:hover{color:var(--accent);text-decoration:underline}
+  .papers li a::after{content:' ↗';color:var(--accent);font-weight:400;font-size:12px}
+  .papers .pm{display:block;font-size:12.5px;color:var(--sub);margin-top:1px}
+  .papers .pf{display:inline-block;font-size:11.5px;font-weight:700;color:#2e7d5b;background:#e6f5ee;border-radius:6px;padding:0 6px;margin-left:4px}
+  .papers li.more{display:none}.papers.open li.more{display:list-item}
+  .pmore{margin-top:10px;border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:700;padding:0;cursor:pointer}
+  .plock{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--sub)}
+  .plock form{display:flex;gap:6px;flex:1 1 240px}
+  .plock input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+  .plock button{border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;font-weight:800;color:#fff;background:#2f6fdf;cursor:pointer}
+  .plock .perr{flex-basis:100%;color:#c0392b;font-size:13px}
+  html[data-theme=dark] .papers .pf{color:#7fdcae;background:#163328}
   .explore{display:block;margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#1b2a55,#2f6fdf);color:#fff;text-decoration:none;font-weight:800;font-size:16px}
   .explore small{display:block;margin-top:4px;font-weight:400;font-size:13px;color:#d6e3ff;line-height:1.5}
   .orig{display:inline-flex;align-items:center;gap:4px;margin-top:16px;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--soft);border-radius:999px;padding:8px 14px}
@@ -182,9 +198,46 @@
       + sec('관련 세부 학과', m.related && m.related.length ? '<p class="rel">' + m.related.map(esc).join(', ') + '</p><div class="src">대학마다 이름이 다른 비슷한 학과예요</div>' : '')
       + sec('추천 진로 활동', m.activities && m.activities.length ? '<div class="subj">' + m.activities.map(a => '<div><b>' + esc(a.name) + '</b>' + (a.desc ? '<span>' + esc(a.desc) + '</span>' : '') + '</div>').join('') + '</div><div class="src">출처: 커리어넷 학과정보</div>' : '')
       + sec('진로 탐색 활동 <small style="font-weight:400;color:var(--sub);font-size:13px">더 해 볼 만한 것</small>', m.guideActs && m.guideActs.length ? '<div class="subj">' + m.guideActs.map(a => '<div><b>' + esc(a.name) + '</b>' + (a.desc ? '<span>' + esc(a.desc) + '</span>' : '') + '</div>').join('') + '</div><div class="src">출처: 강원도교육청 진로학업설계 가이드</div>' : '')
+      + '<div class="sec" id="papersSec" hidden></div>'
       + '<a class="explore" href="/explorer/#major=' + encodeURIComponent(stem(m.name)) + '">이 학과 선배들의 탐구 주제 보기 →<small>탐구 주제 탐색기에서 \'' + esc(stem(m.name)) + '\' 학과 합격생의 세특 탐구 주제를 찾아요. 수업 코드가 필요해요.</small></a>'
       + '<a class="orig" href="' + esc(m.url) + '" target="_blank" rel="noopener">커리어넷에서 더 보기 ↗</a>';
     $('dback').onclick = () => fromList ? history.back() : (location.hash = '');
+    papers(m);
+  }
+
+  // 「읽어 볼 논문」: DBpia 많이 읽힌 논문 중 이 학과와 가까운 것(AI 임베딩으로 짝짓고 뜻 점검·전수 검사). 수업 코드로 잠김(papers.bin), 코드는 기출문제와 같은 'pq-code'
+  let PM = null, PMAP = null;
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function openPapers(code){
+    const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(PM.salt), iterations: PM.iter, hash: 'SHA-256' }, k0, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const buf = await (await fetch('papers.bin', { cache: 'no-cache' })).arrayBuffer();
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, k, new Uint8Array(buf, 12));
+    return JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
+  async function papers(m){
+    const box = $('papersSec'); if (!box) return;
+    try { if (!PM) PM = await (await fetch('papers-meta.json', { cache: 'no-cache' })).json(); } catch (e) { return; }
+    const n = PM.counts[m.seq] || 0; if (!n) return;
+    const head = '<h3><i></i>읽어 볼 논문 <small style="font-weight:400;color:var(--sub);font-size:13px">' + n + '편</small></h3>';
+    const foot = '<div class="src">출처: DBpia 학문분야별 다운로드 상위 목록(2025). 많이 읽힌 논문 가운데 이 학과와 뜻이 가까운 논문을 AI로 고르고 점검했어요. 제목을 누르면 DBpia에서 찾아요(원문은 학교·도서관 로그인이 필요할 수 있어요).</div>';
+    const show = () => {
+      const L = PMAP[m.seq] || [];
+      box.innerHTML = head + '<ol class="papers">' + L.map((p, i) => '<li' + (i >= 5 ? ' class="more"' : '') + '><a href="https://www.dbpia.co.kr/search/topSearch?searchOption=all&query=' + encodeURIComponent(p.t) + '" target="_blank" rel="noopener">' + esc(p.t) + '</a><span class="pm">' + esc(p.j) + (p.y ? ' · ' + esc(p.y) : '') + '<span class="pf">' + esc(p.f) + '</span></span></li>').join('') + '</ol>'
+        + (L.length > 5 ? '<button class="pmore" type="button">더 보기 (' + (L.length - 5) + '편) ▾</button>' : '') + foot;
+      const mb = box.querySelector('.pmore'); if (mb) mb.onclick = () => { const o = box.querySelector('.papers').classList.toggle('open'); mb.textContent = o ? '접기 ▴' : '더 보기 (' + (L.length - 5) + '편) ▾'; };
+      box.hidden = false;
+    };
+    if (PMAP) { show(); return; }
+    let code = ''; try { code = localStorage.getItem('pq-code') || ''; } catch (e) {}
+    const lock = msg => {
+      box.innerHTML = head + '<div class="plock"><span>수업 코드를 넣으면 이 학과와 가까운 논문 ' + n + '편을 볼 수 있어요.</span><form><input type="password" autocomplete="off" placeholder="수업 코드" aria-label="수업 코드"><button>열기</button></form>' + (msg ? '<span class="perr">' + msg + '</span>' : '') + '</div>';
+      box.hidden = false;
+      box.querySelector('form').onsubmit = async e => { e.preventDefault(); const c = box.querySelector('input').value.trim(); if (!c) return;
+        try { PMAP = await openPapers(c); try { localStorage.setItem('pq-code', c); } catch (er) {} if ($('papersSec') === box) show(); } catch (er) { lock('수업 코드가 맞지 않아요.'); } };
+    };
+    if (!code) { lock(); return; }
+    try { PMAP = await openPapers(code); if ($('papersSec') === box) show(); } catch (e) { lock(); }
   }
 
   function route(){
