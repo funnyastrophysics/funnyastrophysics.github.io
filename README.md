@@ -96,7 +96,7 @@
   python3 tools/seteuk-pack.py /home/user/transcript         # teacher-src/files/seteuk.html, 카드 설명·파일 이름(고친 날) 갱신
   TEACHER_CODE=교사용암호 node tools/teacher-encrypt.js      # 예전 판 .bin은 저절로 지워짐
   ```
-- 새 판을 올릴 때는 `content.json` '세특 작업실' 카드의 `released`(카드에 보이는 릴리즈 날짜, 예: `2026-12-17 오후 4:36`, 빌드 번호는 적지 않음 — 선생님 요청)도 고침. 창체 작업실도 같은 꼴(날짜와 시각만). `uploaded`에는 교사용 자료실에 올린 시각(한국 시간)을 적음(2026-12-22부터, 선생님 요청). 창체 파일에는 빌드 표시가 없으니, 함께 받은 세특 파일의 `SETEUK_BUILD` 커밋 시각(같은 저장소 상태에서 함께 만든 배포 파일)을 씀. 날짜는 파일 속 `SETEUK_BUILD`의 커밋을 transcript 저장소에서 찾아 한국 시간으로.
+- 새 판을 올릴 때는 `content.json` '세특 작업실' 카드의 `released`(카드에 보이는 릴리즈 날짜, 예: `2026-12-17 오후 4:36`, 빌드 번호는 적지 않음 — 선생님 요청)도 고침. 창체 작업실도 같은 꼴(날짜와 시각만). `uploaded`에는 교사용 자료실에 올린 시각(한국 시간)을 적음(2026-12-22부터, 선생님 요청). 내려받는 파일 이름에는 날짜를 넣지 않음(세특작업대_by_funnyastro.html, 창체작업대_by_funnyastro.html). 창체 파일에는 빌드 표시가 없으니, 함께 받은 세특 파일의 `SETEUK_BUILD` 커밋 시각(같은 저장소 상태에서 함께 만든 배포 파일)을 씀. 날짜는 파일 속 `SETEUK_BUILD`의 커밋을 transcript 저장소에서 찾아 한국 시간으로.
 - **2026-12-16부터는 선생님이 '배포용 한 파일(전체판)'을 직접 줌**(transcript의 `tools/make_standalone.py`로 만든 것, 과목 자료가 안에 들어 있음). 그때는 묶지 않고 그 파일을 그대로 `teacher-src/files/seteuk.html`에 넣고 `content.json`의 '세특 자료' 카드 설명·파일 이름(날짜)을 고친 뒤 `teacher-encrypt.js`
 - `seteuk-pack.py`는 작업대의 `fetch("subjects.json")` 한 곳을 찾아 바꿈. 작업대가 바뀌어 그곳을 못 찾으면 멈추니 도구를 고칠 것
 
