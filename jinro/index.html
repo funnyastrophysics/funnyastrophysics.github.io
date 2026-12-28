@@ -33,8 +33,10 @@
   .soon{background:rgba(255,255,255,.6);border-style:dashed;box-shadow:none}
   .soon .ico{filter:grayscale(.7);opacity:.7}
   .note{margin:22px 2px 0;font-size:13px;color:var(--sub)}
-  .item:nth-child(6){animation-delay:.35s}
+  .item:nth-child(6){animation-delay:.35s}.item:nth-child(7){animation-delay:.42s}
   .lk{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+  .item.links{grid-column:1/-1}   /* 칸이 7개라 마지막 '유용한 사이트'는 한 줄을 다 씀 */
+  @media (min-width:600px){ .item.links .lk{flex-direction:row;flex-wrap:wrap} .item.links .lk a{flex:1 1 220px} }
   .lk a{display:flex;align-items:baseline;gap:5px;padding:6px 9px;border-radius:9px;background:#eef3fd;color:var(--accent);text-decoration:none;transition:background .2s;min-width:0}
   .lk a:hover{background:#dde8fc}
   .lk b{flex:none;font-size:13.5px}
@@ -72,6 +74,11 @@
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M8.5 14h3M8.5 17h6"/></svg></div>
       <h2>2028 대입 한눈에<span class="arr">→</span></h2>
       <p>2026년 고2부터 적용되는 2028학년도 대입을 대학별·전형별로 정리했어요</p>
+    </a>
+    <a class="item" href="/physimul/medical/">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <h2>메디컬 한눈에<span class="arr">→</span></h2>
+      <p>2028학년도 의대·치대·한의대·약대·수의대의 모집 규모, 지역의사제, 대학별 변화와 지난 입결을 모아 봐요</p><span class="tag">입결은 🔒 수업 코드</span>
     </a>
     <a class="item" href="/physimul/ipkyul/">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
